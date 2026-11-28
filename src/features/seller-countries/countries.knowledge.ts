@@ -10,12 +10,13 @@ export const COUNTRIES_KNOWLEDGE = describePage<AddVendorCountryInput>({
   steps: [
     "Check the countries you already store stock in. Home is the country you signed up with.",
     "To sell somewhere new, choose the country under Add a country and select Add country.",
-    "It opens straight away with its own wallet. Switch to it with the country menu at the top of the page, then send stock there.",
+    "It opens straight away with its own wallet. Switch to it with the country menu at the top of the page.",
+    "Before sending stock to a country, select Add selling details on its card and fill them in. Each country asks for different details, such as a VAT, GST/HST or sales tax number, a German packaging register (LUCID) number, an EU responsible person, and who clears your shipments through customs. A shipment can't be submitted until that country's details are complete.",
   ],
   fields: {
     countryCode: {
       labels: ["Add a country"],
-      meaning: "A country that's open on Posygo where you don't store stock yet. Adding it gives you a wallet in its currency, and you can send stock there right away.",
+      meaning: "A country that's open on Posygo where you don't store stock yet. Adding it gives you a wallet in its currency. Add your selling details for it before you submit a shipment there.",
       mistakes: ["Only open countries are listed.", "Each country can only be added once."],
     },
   },

@@ -18,6 +18,7 @@ import { formatDate, formatMoney, localeFor } from "@/lib/format";
 import { productColumns } from "./directory-parts";
 import { useVendorDetail } from "./use-vendor-directory";
 import { MEMBER_ROLE_LABELS, VENDOR_STAGE_DISPLAY } from "./vendor-display";
+import { VendorSellingDetails } from "./vendor-selling-details";
 
 const MEMBER_COLUMNS: readonly Column<VendorMemberView>[] = [
   { key: "email", header: "Email", render: (row) => row.email },
@@ -84,6 +85,7 @@ export function VendorDetailPage({ vendorId }: { vendorId: string }) {
           <p className="mt-1 text-ink-faint">Home country first, then the other countries they store stock in.</p>
         </Paper>
       </div>
+      {vendor.sellingDetails.length > 0 ? <VendorSellingDetails details={vendor.sellingDetails} /> : null}
       {hasPermission(user.role, "accounts.close") ? (
         <div className="md:max-w-[520px]">
           <AccountControlPanel accountPath={`/v1/admin/vendors/${vendor.id}`} accountName={vendor.businessName} control={vendor.control} listHref="/admin/vendors" locale={locale} />

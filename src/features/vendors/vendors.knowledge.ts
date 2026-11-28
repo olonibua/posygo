@@ -24,10 +24,11 @@ export const VENDORS_KNOWLEDGE = describePage<Pick<VendorDirectoryQuery, "q" | "
 export const VENDOR_KNOWLEDGE = describePage({
   route: "/admin/vendors/[id]",
   title: "Vendor",
-  purpose: "One business at a glance: its stage, team, verification dates, the markets it sells to, wallet balance and every product it has added.",
+  purpose: "One business at a glance: its stage, team, verification dates, the markets it sells to, its selling details for each country, wallet balance and every product it has added.",
   steps: [
     "Check the stage and verification status at the top to see how far the business has got.",
     "Look at the team to see who has an account and whether they've confirmed their email.",
+    "Check Selling details for each country they store stock in: VAT, GST/HST or sales tax numbers, the German packaging register number, their EU responsible person and who clears their shipments through customs. Missing details stop them submitting a shipment there.",
     "Scroll to Products to see what they've added, who added each one and where its stock is.",
     "Super admins use Account to deactivate a business, which signs the team out and stops all activity, or reactivate it. Delete is only offered when the business has no orders, stock or money on record, and you type its name to confirm.",
   ],

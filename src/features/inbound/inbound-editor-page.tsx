@@ -11,6 +11,7 @@ import { apiRequest } from "@/lib/api/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 
 import { useCountryScope, useSelectedCountry } from "@/features/seller-countries/selected-country";
+import { SellingDetailsReminder } from "@/features/seller-countries/selling-details";
 
 import { InboundForm } from "./inbound-form";
 
@@ -45,6 +46,7 @@ export function NewInboundPage() {
         title={country ? `Send stock in to ${country.name}` : "Send stock in"}
         lead="Tell us what's coming. It stays a draft until you submit it, so you can change anything first."
       />
+      {country ? <SellingDetailsReminder countryCode={country.code} countryName={country.name} /> : null}
       {hasPermission(user.role, "vendor.stock.manage") ? <InboundForm draftKey={country ? `inbound:new:${country.code.toLowerCase()}` : undefined} onSave={create} /> : <OwnerOnly />}
     </div>
   );

@@ -17,6 +17,7 @@ import { toast } from "@/lib/toast/toast-store";
 
 import { countryFlag } from "./country-flag";
 import { useSelectedCountry, VENDOR_COUNTRIES_KEY } from "./selected-country";
+import { SellingDetails, SellingDetailsStatus } from "./selling-details";
 
 export function CountriesPage() {
   const user = useCurrentUser();
@@ -39,14 +40,18 @@ export function CountriesPage() {
                   <p className="text-[17px] font-medium">
                     <span aria-hidden>{countryFlag(country.code)}</span> {country.name}
                   </p>
-                  {country.home ? (
-                    <Chip tone="lime" size="sm">
-                      Home
-                    </Chip>
-                  ) : null}
+                  <div className="flex flex-wrap gap-1.5">
+                    {country.home ? (
+                      <Chip tone="lime" size="sm">
+                        Home
+                      </Chip>
+                    ) : null}
+                    <SellingDetailsStatus countryCode={country.code} />
+                  </div>
                 </div>
                 <p className="text-small text-ink-soft">Wallet in {country.currency}</p>
                 <p className="text-meta text-ink-faint">Added {formatDate(country.addedAt, locale)}</p>
+                <SellingDetails countryCode={country.code} countryName={country.name} />
               </Paper>
             </li>
           ))}
@@ -70,7 +75,7 @@ function AddCountry({ added }: { added: readonly VendorCountryView[] }) {
       const country = next.find((entry) => entry.code === input.countryCode);
       setCountryCode("");
       select(input.countryCode);
-      toast.success(`${country?.name ?? input.countryCode} added`, "You can send stock there now.");
+      toast.success(`${country?.name ?? input.countryCode} added`, "Add your selling details for it before sending stock.");
     },
   });
   const fieldError = add.error instanceof ApiError ? add.error.fieldErrors.countryCode?.[0] : undefined;
