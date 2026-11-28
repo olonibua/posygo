@@ -23,7 +23,7 @@ export const TAX_COUNTRY_KNOWLEDGE = describePage<CreateTaxObligationInput & Fil
   title: "Country tax obligations",
   purpose: "The filings and payments for one country. Reminders go out 30, 7 and 1 days before each due date, then daily while it's overdue.",
   steps: [
-    "Add the starter checklist, or add your own obligations.",
+    "Add the starter checklist, or add your own obligations. Once a country has obligations, Add missing checklist items brings in any new ones without touching what is there.",
     "Set the due date for each one. Most dates depend on the company's year end.",
     "When something is filed, mark it as filed with the date and reference. The next due date is added for you.",
     "Mark each item as checked once your accountant or tax adviser has confirmed it applies.",

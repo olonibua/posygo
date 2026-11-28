@@ -30,9 +30,14 @@ export function TaxCountryPage({ code }: { code: string }) {
         lead="Each filing, who it goes to and when it's due."
         action={
           adding || empty ? null : (
-            <Button variant="ghost" onClick={() => setAdding(true)}>
-              Add an obligation
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="ghost" loading={checklist.isPending} onClick={() => checklist.mutate({})}>
+                Add missing checklist items
+              </Button>
+              <Button variant="ghost" onClick={() => setAdding(true)}>
+                Add an obligation
+              </Button>
+            </div>
           )
         }
       />
@@ -47,7 +52,7 @@ export function TaxCountryPage({ code }: { code: string }) {
         <Paper className="flex flex-col items-start gap-3 px-6 py-6">
           <h2 className="text-h3">Nothing here yet</h2>
           <p className="max-w-[560px] text-small text-ink-soft">
-            {code === "GB" ? "Start with the usual UK filings, then set each due date." : "Start with a checklist to go through with your tax adviser."}
+            {code === "GB" ? "Start with the usual UK filings, then set each due date." : "Start with what this country asks of a fulfilment business and its sellers, then go through it with your tax adviser."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="yellow" loading={checklist.isPending} onClick={() => checklist.mutate({})}>
