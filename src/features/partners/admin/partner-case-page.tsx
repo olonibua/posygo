@@ -17,6 +17,7 @@ import { EarningsAdjustmentsPanel } from "./case-adjustments";
 import { DepositPanel, EarningsPanel, PayoutAccountPanel } from "./case-finance";
 import { ProfileChangeReview } from "./case-profile-change";
 import { ChecksReview, InsuranceReview } from "./case-review";
+import { ApplicantInvitationPanel } from "./case-invitation";
 import { DecisionsPanel, SetupPanel } from "./case-setup";
 import { TrustSection } from "./case-trust";
 
@@ -67,6 +68,7 @@ export function PartnerCasePage({ partnerId }: { partnerId: string }) {
           </Paper>
         </div>
         <div className="flex flex-col gap-4">
+          {canManage && partner.status === "APPLIED" ? <ApplicantInvitationPanel partner={partner} /> : null}
           <DecisionsPanel partner={partner} role={user.role} />
           {hasPermission(user.role, "accounts.close") ? (
             <AccountControlPanel accountPath={`/v1/admin/partners/${partner.id}`} accountName={partner.legalName} control={partner.control} listHref="/admin/partners" locale={locale} />
