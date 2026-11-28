@@ -1,5 +1,6 @@
 "use client";
 
+import { TAX_STAGE_LABELS, type TaxObligationView, type TaxStage } from "@/shared";
 import { useState } from "react";
 
 import { BackLink } from "@/components/ui/back-link";
@@ -27,7 +28,7 @@ export function TaxCountryPage({ code }: { code: string }) {
       <PageHeader
         stamp="Tax & compliance"
         title={data?.countryName ?? code}
-        lead="Each filing, who it goes to and when it's due."
+        lead="What has to be in place before Posygo starts here, and what has to be filed once it's running."
         action={
           adding || empty ? null : (
             <div className="flex flex-wrap gap-2">
@@ -35,7 +36,7 @@ export function TaxCountryPage({ code }: { code: string }) {
                 Add missing checklist items
               </Button>
               <Button variant="ghost" onClick={() => setAdding(true)}>
-                Add an obligation
+                Add your own item
               </Button>
             </div>
           )
@@ -64,11 +65,45 @@ export function TaxCountryPage({ code }: { code: string }) {
           </div>
         </Paper>
       ) : null}
-      <div className="flex flex-col gap-4">
-        {(data?.obligations ?? []).map((obligation) => (
-          <ObligationCard key={obligation.id} obligation={obligation} />
-        ))}
-      </div>
+      {data && !empty ? (
+        <>
+          <StageSection stage="BEFORE_TRADING" obligations={data.obligations} />
+          <StageSection stage="ONGOING" obligations={data.obligations} />
+        </>
+      ) : null}
     </div>
+  );
+}
+
+const STAGE_LEADS: Record<TaxStage, string> = {
+  BEFORE_TRADING: "One-off steps. Get these done before Posygo takes sellers' stock here, then mark each one done.",
+  ONGOING: "Regular filings and payments once Posygo is trading. Set each due date and you'll get reminders.",
+};
+
+function StageSection({ stage, obligations }: { stage: TaxStage; obligations: TaxObligationView[] }) {
+  const items = obligations.filter((obligation) => obligation.stage === stage);
+  if (items.length === 0) {
+    return null;
+  }
+  const done = items.filter((obligation) => obligation.history.length > 0).length;
+  return (
+    <section aria-labelledby={`stage-${stage}`} className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h2 id={`stage-${stage}`} className="text-h3">
+            {TAX_STAGE_LABELS[stage]}
+          </h2>
+          {stage === "BEFORE_TRADING" ? (
+            <span className="text-small font-medium text-ink-soft">
+              {done} of {items.length} done
+            </span>
+          ) : null}
+        </div>
+        <p className="max-w-[640px] text-small text-ink-soft">{STAGE_LEADS[stage]}</p>
+      </div>
+      {items.map((obligation) => (
+        <ObligationCard key={obligation.id} obligation={obligation} />
+      ))}
+    </section>
   );
 }

@@ -18,7 +18,7 @@ export function TaxOverviewPage() {
   const data = overview.data;
   return (
     <div className="flex flex-col gap-7">
-      <PageHeader stamp="Money" title="Tax & compliance" lead="What the company files in each country, and when." />
+      <PageHeader stamp="Money" title="Tax & compliance" lead="For each country: what Posygo needs before it starts there, and what it files once it's trading. Pick a country to see its list." />
       {data && data.thresholds.length > 0 ? (
         <section aria-label="Registration limits" className="grid gap-4 md:grid-cols-2">
           {data.thresholds.map((threshold) => (
@@ -34,6 +34,7 @@ export function TaxOverviewPage() {
         <h2 id="tax-countries" className="text-h3">
           Countries
         </h2>
+        <p className="-mt-2 text-small text-ink-soft">Select a country to open its checklist.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(data?.countries ?? []).map((country) => (
             <CountryTile key={country.countryCode} country={country} />
@@ -72,15 +73,32 @@ function Upcoming({ deadlines, loading }: { deadlines: TaxDeadlineView[]; loadin
 }
 
 function CountryTile({ country }: { country: TaxCountrySummary }) {
-  const summary =
-    country.obligations === 0 ? "Not set up yet" : `${country.obligations} ${country.obligations === 1 ? "obligation" : "obligations"}${country.nextDueOn ? ` · next ${shortDate(country.nextDueOn)}` : ""}`;
+  const filings = country.obligations - country.setupTotal;
+  const lines =
+    country.obligations === 0
+      ? ["No checklist yet"]
+      : [
+          country.setupTotal > 0 ? `Before you start: ${country.setupDone} of ${country.setupTotal} done` : null,
+          filings > 0 ? `${filings} regular ${filings === 1 ? "filing" : "filings"}${country.nextDueOn ? ` · next ${shortDate(country.nextDueOn)}` : ""}` : null,
+        ].filter((line): line is string => line !== null);
+  const ready = country.setupTotal > 0 && country.setupDone === country.setupTotal;
   return (
     <Link href={`/admin/tax/${country.countryCode}`} className="group rounded-tile border border-line bg-paper px-5 py-4 no-underline transition-[border-color,translate] duration-200 hover:-translate-y-px hover:border-ink-faint">
       <div className="flex items-center justify-between gap-2">
         <b className="text-body font-semibold">{country.countryName}</b>
-        {country.overdue > 0 ? <StatusPill tone="pink">{country.overdue} overdue</StatusPill> : country.dueSoon > 0 ? <StatusPill tone="yellow">{country.dueSoon} due soon</StatusPill> : null}
+        {country.overdue > 0 ? (
+          <StatusPill tone="pink">{country.overdue} overdue</StatusPill>
+        ) : country.dueSoon > 0 ? (
+          <StatusPill tone="yellow">{country.dueSoon} due soon</StatusPill>
+        ) : ready ? (
+          <StatusPill tone="lime">Ready</StatusPill>
+        ) : null}
       </div>
-      <p className="mt-1 text-[13px] text-ink-soft">{summary}</p>
+      {lines.map((line) => (
+        <p key={line} className="mt-1 text-[13px] text-ink-soft">
+          {line}
+        </p>
+      ))}
     </Link>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CreateTaxObligationInput, TAX_CADENCE_LABELS, TAX_CADENCES, type TaxCadence } from "@/shared";
+import { type CreateTaxObligationInput, TAX_CADENCE_LABELS, TAX_CADENCES, TAX_STAGE_LABELS, TAX_STAGES, type TaxCadence, type TaxStage } from "@/shared";
 import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,12 @@ import { toast } from "@/lib/toast/toast-store";
 
 import { useTaxChange } from "./tax-api";
 
-const EMPTY = { title: "", authority: "", description: "", cadence: "YEARLY" as TaxCadence, dueRule: "", guidanceUrl: "", owner: "", firstDueOn: "" };
+const EMPTY = { title: "", authority: "", description: "", stage: "ONGOING" as TaxStage, cadence: "YEARLY" as TaxCadence, dueRule: "", guidanceUrl: "", owner: "", firstDueOn: "" };
 
 export function AddObligationForm({ countryCode, onClose }: { countryCode: string; onClose: () => void }) {
   const [form, setForm] = useState(EMPTY);
   const add = useTaxChange<CreateTaxObligationInput>(() => ({ path: `/v1/admin/tax/countries/${countryCode}/obligations`, method: "POST" }), () => {
-    toast.success("Obligation added", form.title);
+    toast.success("Item added", form.title);
     onClose();
   });
   const set = (key: keyof typeof EMPTY) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -33,18 +33,29 @@ export function AddObligationForm({ countryCode, onClose }: { countryCode: strin
 
   return (
     <Paper className="px-6 py-6">
-      <Stamp>Add an obligation</Stamp>
+      <Stamp>Add your own item</Stamp>
       <form noValidate onSubmit={onSubmit} className="mt-4 grid gap-4 md:grid-cols-2 md:items-start">
         <div className="md:col-span-2">
           <FormAlert message={formError(add.error)} />
         </div>
         {text("title", "Title")}
-        {text("authority", "Authority", "Who you file with")}
+        {text("authority", "Handled by", "For example HMRC or your accountant")}
         <div className="md:col-span-2">
           <Field label="What it is" error={fieldError(add.error, "description")}>
             {(control) => <Textarea id={control.id} aria-describedby={control.describedBy} aria-invalid={control.invalid} value={form.description} onChange={set("description")} />}
           </Field>
         </div>
+        <Field label="When it's needed" error={fieldError(add.error, "stage")}>
+          {(control) => (
+            <Select id={control.id} aria-describedby={control.describedBy} value={form.stage} onChange={set("stage")}>
+              {TAX_STAGES.map((stage) => (
+                <option key={stage} value={stage}>
+                  {TAX_STAGE_LABELS[stage]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
         <Field label="How often" error={fieldError(add.error, "cadence")}>
           {(control) => (
             <Select id={control.id} aria-describedby={control.describedBy} value={form.cadence} onChange={set("cadence")}>
@@ -67,7 +78,7 @@ export function AddObligationForm({ countryCode, onClose }: { countryCode: strin
             Cancel
           </Button>
           <Button type="submit" variant="yellow" loading={add.isPending}>
-            Add obligation
+            Add item
           </Button>
         </div>
       </form>
