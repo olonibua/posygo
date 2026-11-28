@@ -11,6 +11,7 @@ import { errorMessage } from "@/features/receiving/api-errors";
 import { cn } from "@/lib/cn";
 
 import { DueDateForm, FileDeadlineForm } from "./deadline-forms";
+import { ObligationDocuments } from "./obligation-documents";
 import { useTaxChange } from "./tax-api";
 import { dueLabel, dueTone, shortDate } from "./tax-display";
 
@@ -70,6 +71,7 @@ export function ObligationCard({ obligation }: { obligation: TaxObligationView }
       ) : null}
       {open === "file" && next ? <FileDeadlineForm obligation={obligation} onClose={() => setOpen(null)} /> : null}
       {open === "date" ? <DueDateForm obligation={obligation} onClose={() => setOpen(null)} /> : null}
+      <ObligationDocuments obligation={obligation} />
     </Paper>
   );
 }

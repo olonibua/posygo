@@ -27,6 +27,7 @@ export const TAX_COUNTRY_KNOWLEDGE = describePage<CreateTaxObligationInput & Fil
     "Set the due date for each one. Most dates depend on the company's year end.",
     "When something is filed, mark it as filed with the date and reference. The next due date is added for you.",
     "Mark each item as checked once your accountant or tax adviser has confirmed it applies.",
+    "Keep the paperwork with each item: select Add a document to upload the application, approval letter, certificate or receipt as a PDF or photo (up to 20 MB). Select a document's name to open it.",
   ],
   fields: {
     title: { labels: ["Title"], meaning: "A short name for the filing or payment, for example VAT return.", mistakes: ["Use at least 3 characters."] },

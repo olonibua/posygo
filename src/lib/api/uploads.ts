@@ -7,9 +7,9 @@ interface UploadIntent {
 
 const MB = 1024 * 1024;
 
-export type UploadPurpose = "KYC_DOCUMENT" | "EVIDENCE_PHOTO" | "PRODUCT_IMAGE" | "GENERAL_ATTACHMENT" | "PARTNER_EVIDENCE" | "PROOF_OF_ADDRESS" | "STOCK_COUNT";
+export type UploadPurpose = "KYC_DOCUMENT" | "EVIDENCE_PHOTO" | "PRODUCT_IMAGE" | "GENERAL_ATTACHMENT" | "PARTNER_EVIDENCE" | "PROOF_OF_ADDRESS" | "STOCK_COUNT" | "COMPLIANCE_DOCUMENT";
 
-const MAX_MB: Record<UploadPurpose, number> = { KYC_DOCUMENT: 10, EVIDENCE_PHOTO: 15, PRODUCT_IMAGE: 5, GENERAL_ATTACHMENT: 10, PARTNER_EVIDENCE: 100, PROOF_OF_ADDRESS: 10, STOCK_COUNT: 200 };
+const MAX_MB: Record<UploadPurpose, number> = { KYC_DOCUMENT: 10, EVIDENCE_PHOTO: 15, PRODUCT_IMAGE: 5, GENERAL_ATTACHMENT: 10, PARTNER_EVIDENCE: 100, PROOF_OF_ADDRESS: 10, STOCK_COUNT: 200, COMPLIANCE_DOCUMENT: 20 };
 
 export async function uploadPrivateFile(file: File, purpose: UploadPurpose): Promise<string> {
   if (file.size > MAX_MB[purpose] * MB) {
