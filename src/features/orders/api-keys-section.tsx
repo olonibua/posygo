@@ -5,6 +5,7 @@ import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/chip";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { type Column, DataTable } from "@/components/ui/data-table";
 import { Field, FormAlert, Input } from "@/components/ui/form-controls";
 import { EmptyState } from "@/components/ui/navigation-controls";
@@ -33,6 +34,7 @@ Content-Type: application/json
 
 export function ApiKeysSection({ locale }: { locale: string }) {
   const { keys, create, revoke } = useApiKeys();
+  const confirm = useConfirm();
   const [name, setName] = useState("");
   const active = (keys.data ?? []).filter((key) => !key.revokedAt).length;
 
@@ -41,8 +43,9 @@ export function ApiKeysSection({ locale }: { locale: string }) {
     create.mutate(name.trim(), { onSuccess: () => setName("") });
   }
 
-  function confirmRevoke(key: ApiKeyView) {
-    if (window.confirm(`Revoke "${key.name}"? Anything using it stops working immediately.`)) {
+  async function confirmRevoke(key: ApiKeyView) {
+    const confirmed = await confirm({ title: `Revoke "${key.name}"?`, body: "Anything using this key stops working straight away.", confirmLabel: "Revoke key", destructive: true });
+    if (confirmed) {
       revoke.mutate(key.id);
     }
   }
@@ -66,7 +69,7 @@ export function ApiKeysSection({ locale }: { locale: string }) {
       align: "right",
       render: (key) =>
         key.revokedAt ? null : (
-          <Button variant="ghost" loading={revoke.isPending && revoke.variables === key.id} onClick={() => confirmRevoke(key)}>
+          <Button variant="ghost" loading={revoke.isPending && revoke.variables === key.id} onClick={() => void confirmRevoke(key)}>
             Revoke
           </Button>
         ),

@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "yellow" | "lime" | "ghost";
+export type ButtonVariant = "primary" | "yellow" | "lime" | "ghost" | "danger";
 export type ButtonSize = "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -11,6 +11,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   yellow: "bg-yellow text-cocoa",
   lime: "bg-lime text-cocoa",
   ghost: "bg-transparent text-ink shadow-[inset_0_0_0_1.5px_var(--ink)] hover:bg-paper",
+  danger: "bg-danger text-white",
 };
 
 const SIZES: Record<ButtonSize, string> = { md: "px-[18px] py-3 text-small font-medium", lg: "px-6 py-4 text-body font-semibold" };

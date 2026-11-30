@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 
+import { ConfirmProvider } from "@/components/ui/confirm-dialog";
 import { DeferredHelper } from "@/features/assistant/deferred-helper";
 import { ApiError } from "@/lib/api/client";
 import { AuthProvider } from "@/lib/auth/auth-context";
@@ -20,9 +21,11 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        {children}
-        <DeferredHelper />
-        <Toaster />
+        <ConfirmProvider>
+          {children}
+          <DeferredHelper />
+          <Toaster />
+        </ConfirmProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

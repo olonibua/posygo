@@ -4,6 +4,7 @@ import { type StoreConnectionView, type StorePlatform, STORE_CONNECTION_LIMITS }
 import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Field, FormAlert, Input } from "@/components/ui/form-controls";
 import { NotebookNote, Paper, Stamp } from "@/components/ui/surfaces";
 import { errorMessage, fieldError } from "@/features/receiving/api-errors";
@@ -15,6 +16,7 @@ import { useStoreConnections } from "./use-vendor-orders";
 
 export function StoreConnectionsSection({ platform, locale }: { platform: StorePlatform; locale: string }) {
   const { connections, create, saveSecret, disconnect } = useStoreConnections();
+  const confirm = useConfirm();
   const [name, setName] = useState("");
   const active = (connections.data ?? []).filter((connection) => !connection.revokedAt);
   const shown = active.filter((connection) => connection.platform === platform);
@@ -25,8 +27,9 @@ export function StoreConnectionsSection({ platform, locale }: { platform: StoreP
     create.mutate({ platform, name: name.trim() }, { onSuccess: () => setName("") });
   }
 
-  function confirmDisconnect(connection: StoreConnectionView) {
-    if (window.confirm(`Disconnect "${connection.name}"? New orders from this shop will stop arriving.`)) {
+  async function confirmDisconnect(connection: StoreConnectionView) {
+    const confirmed = await confirm({ title: `Disconnect "${connection.name}"?`, body: "New orders from this shop will stop arriving.", confirmLabel: "Disconnect", destructive: true });
+    if (confirmed) {
       disconnect.mutate(connection.id);
     }
   }
@@ -53,7 +56,7 @@ export function StoreConnectionsSection({ platform, locale }: { platform: StoreP
             saveError={saveSecret.variables?.id === connection.id ? saveSecret.error : null}
             disconnecting={disconnect.isPending && disconnect.variables === connection.id}
             onSaveSecret={(secret) => saveSecret.mutate({ id: connection.id, secret })}
-            onDisconnect={() => confirmDisconnect(connection)}
+            onDisconnect={() => void confirmDisconnect(connection)}
           />
         ))}
         <StoreSetupGuide platform={platform} />

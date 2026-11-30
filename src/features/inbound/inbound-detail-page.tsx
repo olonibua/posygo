@@ -4,6 +4,7 @@ import { hasPermission, type InboundDetailView } from "@/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { type ConfirmOptions, useConfirm } from "@/components/ui/confirm-dialog";
 import { FormAlert } from "@/components/ui/form-controls";
 import { StepHint } from "@/components/ui/step-hint";
 import { PageHeader } from "@/components/ui/page-header";
@@ -26,9 +27,15 @@ type VendorAction = "SUBMIT" | "CANCEL" | "PAY_HOLD";
 const ACTION_DONE: Record<VendorAction, string> = { SUBMIT: "Shipment submitted", CANCEL: "Shipment cancelled", PAY_HOLD: "Hold charge paid" };
 const VENDOR_ACTIONS: readonly string[] = ["SUBMIT", "PAY_HOLD", "CANCEL"];
 
-const CONFIRMATIONS: Partial<Record<VendorAction, string>> = {
-  CANCEL: "Cancel this shipment? The hub won't expect it any more. Any onboarding charge is returned to your wallet.",
-  PAY_HOLD: "Pay the hold charge from your wallet? The hub will carry on with the shipment.",
+const CONFIRMATIONS: Partial<Record<VendorAction, ConfirmOptions>> = {
+  CANCEL: {
+    title: "Cancel this shipment?",
+    body: "The hub won't expect it any more. Any onboarding charge is returned to your wallet.",
+    confirmLabel: "Cancel shipment",
+    cancelLabel: "Keep it",
+    destructive: true,
+  },
+  PAY_HOLD: { title: "Pay the hold charge?", body: "It's paid from your wallet, and the hub carries on with the shipment.", confirmLabel: "Pay from wallet" },
 };
 
 const SUBMIT_HINT = {
@@ -41,6 +48,7 @@ export function InboundDetailPage({ inboundId }: { inboundId: string }) {
   const user = useCurrentUser();
   const canManage = hasPermission(user.role, "vendor.stock.manage");
   const queryClient = useQueryClient();
+  const confirm = useConfirm();
   const key = [...INBOUND_KEY, inboundId];
   const inbound = useQuery({ queryKey: key, queryFn: () => apiRequest<InboundDetailView>(`/v1/vendor/inbound/${inboundId}`) });
   const store = (next: InboundDetailView) => {
@@ -62,9 +70,9 @@ export function InboundDetailPage({ inboundId }: { inboundId: string }) {
     onSuccess: (result) => window.open(result.url, "_blank", "noopener,noreferrer"),
   });
 
-  function run(action: VendorAction) {
+  async function run(action: VendorAction) {
     const confirmation = CONFIRMATIONS[action];
-    if (confirmation && !window.confirm(confirmation)) {
+    if (confirmation && !(await confirm(confirmation))) {
       return;
     }
     act.mutate(action);
@@ -91,7 +99,7 @@ export function InboundDetailPage({ inboundId }: { inboundId: string }) {
               </ButtonLink>
             ) : null}
             {actions.map((action) => (
-              <Button key={action} variant={action === "CANCEL" ? "ghost" : "yellow"} loading={act.isPending && act.variables === action} disabled={act.isPending} onClick={() => run(action)}>
+              <Button key={action} variant={action === "CANCEL" ? "ghost" : "yellow"} loading={act.isPending && act.variables === action} disabled={act.isPending} onClick={() => void run(action)}>
                 {INBOUND_ACTION_LABELS[action]}
               </Button>
             ))}
