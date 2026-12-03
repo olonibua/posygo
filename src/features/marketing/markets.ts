@@ -35,3 +35,7 @@ export function countryPhrase(country: Pick<PublicCountry, "name">): string {
 export function shortName(countryCode: string): string | undefined {
   return SHORT_NAMES[countryCode];
 }
+
+export function isWholesale(country: Pick<PublicCountry, "commercialModel">): boolean {
+  return country.commercialModel === "WHOLESALE";
+}

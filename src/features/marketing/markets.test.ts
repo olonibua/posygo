@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { countryPath, findBySlug, fulfilmentWord } from "./markets";
 
 const countries = [
-  { code: "GB", name: "United Kingdom", currency: "GBP", status: "LIVE", locale: "en-GB", measurementSystem: "METRIC" },
-  { code: "US", name: "United States", currency: "USD", status: "LIVE", locale: "en-US", measurementSystem: "IMPERIAL" },
+  { code: "GB", name: "United Kingdom", currency: "GBP", status: "LIVE", commercialModel: "WHOLESALE", locale: "en-GB", measurementSystem: "METRIC" },
+  { code: "US", name: "United States", currency: "USD", status: "LIVE", commercialModel: "FULFILMENT", locale: "en-US", measurementSystem: "IMPERIAL" },
 ] as const;
 
 describe("market pages", () => {

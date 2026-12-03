@@ -4,6 +4,8 @@ import type {
   CheckoutInput,
   CheckoutStartedView,
   ListingView,
+  PayoutBankAccountInput,
+  PayoutBankView,
   ProductListingInput,
   PublicProductView,
   PublicStoreView,
@@ -73,6 +75,19 @@ export function usePayoutSetup() {
   return useStoreMutation<void, { url: string }>(VENDOR_KEY, () => ({ path: "/v1/vendor/storefront/payouts/setup" }));
 }
 
+export function usePayoutBanks() {
+  return useQuery({ queryKey: [...VENDOR_KEY, "payout-banks"], queryFn: () => apiRequest<PayoutBankView[]>("/v1/vendor/storefront/payouts/banks"), staleTime: 60 * 60 * 1000 });
+}
+
+export function useSavePayoutBank() {
+  return useStoreMutation<PayoutBankAccountInput, StorefrontSettingsView>(
+    VENDOR_KEY,
+    (input) => ({ path: "/v1/vendor/storefront/payouts/bank", method: "PUT", body: input }),
+    "Bank account saved",
+    SETTINGS_KEY,
+  );
+}
+
 export function useSetListing() {
   return useStoreMutation<{ productId: string; input: ProductListingInput }, ListingView[]>(VENDOR_KEY, ({ productId, input }) => ({
     path: `/v1/vendor/storefront/listings/${productId}`,
@@ -81,11 +96,11 @@ export function useSetListing() {
   }));
 }
 
-export function usePublicStore(slug: string, initialStore?: PublicStoreView) {
+export function usePublicStore(slug: string, initialStore?: PublicStoreView, market: string | null = null) {
   return useQuery({
-    queryKey: ["public", "store", slug],
-    queryFn: () => apiRequest<PublicStoreView>(`/v1/public/stores/${encodeURIComponent(slug)}`, PUBLIC),
-    initialData: initialStore,
+    queryKey: ["public", "store", slug, market ?? "HOME"],
+    queryFn: () => apiRequest<PublicStoreView>(`/v1/public/stores/${encodeURIComponent(slug)}${market ? `?market=${market}` : ""}`, PUBLIC),
+    initialData: market ? undefined : initialStore,
     retry: false,
   });
 }

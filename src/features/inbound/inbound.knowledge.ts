@@ -15,7 +15,16 @@ const SHIPMENT: Omit<PageKnowledgeOf<InboundInput>, "route"> = {
     "Save the draft, check the charge, then submit. The stocking fee and first month of storage are taken from your wallet when you submit.",
   ],
   fields: {
-    warehouseId: { labels: [], meaning: "The hub that stores this stock and sends your orders. Hubs are named by city, with the area added when a city has more than one. Pick the one closest to most of your customers. You can send stock to more than one hub." },
+    purchaseOrderId: {
+      labels: ["Purchase order"],
+      meaning:
+        "Only shown in countries where Posygo buys your stock. Choose the purchase order you accepted, and its products and units are filled in for you. You can only send what the purchase order lists.",
+    },
+    warehouseId: {
+      labels: [],
+      meaning:
+        "The hub that stores this stock and sends your orders. Hubs are named by city, with the area added when a city has more than one. Pick the one closest to most of your customers. You can send stock to more than one hub.",
+    },
     shippingMode: {
       labels: ["How is it travelling?"],
       meaning:

@@ -10,6 +10,7 @@ export const PARTNERS_KNOWLEDGE = describePage<PartnerApplicationInput & Referee
     "Read how it works and the checks involved.",
     "Fill in your details and the address where you'd store stock.",
     "Describe the space.",
+    "Confirm you own the space or have permission to store and pack goods there, and that you'll tell your home insurer.",
     "Add a referee from your community.",
     "Agree to how we use your details and send the application.",
     "Check your email for a link to set your password, then finish the verification steps online.",
@@ -32,6 +33,11 @@ export const PARTNERS_KNOWLEDGE = describePage<PartnerApplicationInput & Referee
     name: { labels: ["Their name"], meaning: "Your referee's name.", mistakes: ["At least 2 characters."] },
     contact: { labels: ["Their email or phone"], meaning: "How we can reach your referee.", mistakes: ["At least 5 characters."] },
     relationship: { labels: ["How they know you"], meaning: "How you know each other.", example: "My neighbour for five years" },
+    premisesPermission: {
+      labels: [/^I own this space/],
+      meaning:
+        "Confirms you can use the space to store and pack goods: you own it, or your landlord or mortgage lender has agreed in writing. You also confirm you'll tell your home insurer. You can't send the application without it.",
+    },
     heardFrom: { labels: ["How did you hear about us?"], meaning: "Where you first heard about the partner programme." },
     consent: {
       labels: [/^I agree that you can use these details/],
@@ -98,8 +104,9 @@ export const FULFILMENT_KNOWLEDGE = describePage({
 export const FULFILMENT_COUNTRY_KNOWLEDGE = describePage({
   route: "/fulfilment/[country]",
   title: "Fulfilment in one country",
-  purpose: "Prices, how it works and common questions for storing your stock and delivering orders in this country.",
-  steps: ["Check the prices for this country.", "Read how it works and the questions sellers ask.", "Start selling here, or look at the other countries we deliver in."],
+  purpose:
+    "Prices, how it works and common questions for storing your stock and delivering orders in this country. In countries such as the United Kingdom, Posygo instead buys the brand's stock at an agreed wholesale price, sells it as the seller and pays the brand monthly for what sells, with no storage, packing or delivery fees.",
+  steps: ["Check the prices or the terms for this country.", "Read how it works and the questions sellers ask.", "Start selling here, or look at the other countries we deliver in."],
   fields: {},
   related: [
     { href: "/fulfilment", label: "All countries" },
@@ -136,7 +143,11 @@ export const CONTACT_KNOWLEDGE = describePage({
   route: "/contact",
   title: "Contact",
   purpose: "How to reach our team: by email, from your account if you already sell with us, or by tracking a parcel.",
-  steps: ["Email us about storing stock, prices or countries.", "If you already sell with us, sign in and message us from your account.", "Waiting for a parcel? Track it with the number from your shipping email."],
+  steps: [
+    "Email us about storing stock, prices or countries.",
+    "If you already sell with us, sign in and message us from your account.",
+    "Waiting for a parcel? Track it with the number from your shipping email.",
+  ],
   fields: {},
   related: [
     { href: "/login", label: "Sign in" },
@@ -147,13 +158,14 @@ export const CONTACT_KNOWLEDGE = describePage({
 export const LEGAL_KNOWLEDGE = describePage({
   route: "/legal/[document]",
   title: "Legal document",
-  purpose: "The published terms of service, privacy policy or vendor agreement for a country we serve.",
+  purpose: "The published terms of service, privacy policy, vendor agreement or terms of sale for a country we serve. The terms of sale apply to shoppers who buy from Posygo as the seller.",
   steps: ["Choose a country if more than one is shown.", "Read the document. Its version and publish date are at the top."],
   fields: {},
   related: [
     { href: "/legal/terms", label: "Terms of service" },
     { href: "/legal/privacy", label: "Privacy policy" },
     { href: "/legal/vendor-agreement", label: "Vendor agreement" },
+    { href: "/legal/terms-of-sale", label: "Terms of sale" },
   ],
 });
 

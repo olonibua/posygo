@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { MarketingFooter, MarketingHeader } from "@/components/layout/marketing-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -18,7 +18,7 @@ import {
 } from "@/features/marketing/african-brands-copy";
 import { FaqSection } from "@/features/marketing/faq";
 import { loadMarket } from "@/features/marketing/market-data";
-import { capitalised, countryPath, countryPhrase, fulfilmentWord } from "@/features/marketing/markets";
+import { capitalised, countryPath, countryPhrase, fulfilmentWord, isWholesale } from "@/features/marketing/markets";
 import { PageIntro, PageSection } from "@/features/marketing/page-intro";
 import { TrustStrip } from "@/features/marketing/sections";
 import { storePlatformPath } from "@/features/marketing/store-platforms";
@@ -42,6 +42,9 @@ export default async function AfricanBrandsPage({ params }: Props) {
     notFound();
   }
   const { country, prices } = market;
+  if (isWholesale(country)) {
+    permanentRedirect(countryPath(country));
+  }
   const place = countryPhrase(country);
   const word = fulfilmentWord(country.code);
   const path = africanBrandsPath(country);

@@ -6,6 +6,7 @@ export interface LineRow {
 }
 
 export interface InboundValues {
+  purchaseOrderId: string;
   warehouseId: string;
   shippingMode: ShippingMode;
   intoExistingBoxes: boolean;
@@ -23,12 +24,24 @@ export function tiersFor(mode: ShippingMode): readonly StorageTier[] {
   return mode === "PALLET" ? STORAGE_TIERS : STORAGE_TIERS.filter((tier) => tier !== "PALLET");
 }
 
-export function emptyInbound(today: string): InboundValues {
-  return { warehouseId: "", shippingMode: "LOOSE", intoExistingBoxes: false, expectedArrivalDate: today, carrier: "", trackingNumber: "", boxCounts: { ...NO_BOXES }, lines: [{ productId: "", quantity: "" }], notes: "" };
+export function emptyInbound(today: string, purchaseOrderId = ""): InboundValues {
+  return {
+    purchaseOrderId,
+    warehouseId: "",
+    shippingMode: "LOOSE",
+    intoExistingBoxes: false,
+    expectedArrivalDate: today,
+    carrier: "",
+    trackingNumber: "",
+    boxCounts: { ...NO_BOXES },
+    lines: [{ productId: "", quantity: "" }],
+    notes: "",
+  };
 }
 
 export function inboundToValues(inbound: InboundDetailView): InboundValues {
   return {
+    purchaseOrderId: inbound.purchaseOrder?.id ?? "",
     warehouseId: inbound.warehouseId,
     shippingMode: inbound.shippingMode,
     intoExistingBoxes: inbound.intoExistingBoxes,
@@ -53,6 +66,7 @@ export function valuesToInput(values: InboundValues): InboundInput {
       .filter(([, count]) => count > 0),
   );
   return {
+    purchaseOrderId: optional(values.purchaseOrderId ?? ""),
     warehouseId: optional(values.warehouseId ?? ""),
     shippingMode: values.shippingMode,
     intoExistingBoxes: values.shippingMode !== "PALLET" && values.intoExistingBoxes,

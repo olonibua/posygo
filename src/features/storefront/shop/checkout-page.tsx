@@ -13,19 +13,21 @@ import { fieldError, formError } from "@/features/receiving/api-errors";
 import { formatMoney, localeFor } from "@/lib/format";
 
 import { type BasketLine, useBasket } from "../basket-store";
+import { basketKey, useStoreMarket } from "../store-scope";
 import { useCheckout, usePublicStore, useQuote } from "../use-storefront";
 import { BasketLines } from "./basket-lines";
 import { DeliveryChoice } from "./delivery-choice";
 import { blankShipTo, ShipToFields, type ShipToDraft, toShipTo } from "./ship-to-fields";
-import { ShopFooter, ShopHeader } from "./shop-parts";
+import { useBasketPrefill } from "./basket-prefill";
+import { SellerLine, ShopFooter, ShopHeader } from "./shop-parts";
 
 function quoteInput(lines: BasketLine[], shipTo: ShipToDraft, discountCode: string): QuoteInput {
   const code = discountCode.trim().toUpperCase();
   return { items: lines.map((line) => ({ productId: line.productId, quantity: line.quantity })), shipTo: toShipTo(shipTo), ...(code ? { discountCode: code } : {}) };
 }
 
-function CheckoutForm({ store }: { store: PublicStoreView }) {
-  const lines = useBasket(store.slug);
+function CheckoutForm({ store, market }: { store: PublicStoreView; market: string | null }) {
+  const lines = useBasket(basketKey({ slug: store.slug, market }));
   const quote = useQuote(store.slug);
   const checkout = useCheckout(store.slug);
   const locale = localeFor(store.countryCode);
@@ -143,13 +145,16 @@ function CheckoutForm({ store }: { store: PublicStoreView }) {
         <p className="text-meta font-normal text-ink-faint">
           You pay on a secure card page. {store.returnsAllowed ? `Changed your mind? You can ask for a return for ${store.returnWindowDays} days after it's sent.` : "This store doesn't take returns."}
         </p>
+        <SellerLine seller={store.seller} countryCode={store.countryCode} />
       </Paper>
     </form>
   );
 }
 
 export function CheckoutPage({ slug }: { slug: string }) {
-  const store = usePublicStore(slug);
+  const market = useStoreMarket();
+  const store = usePublicStore(slug, undefined, market);
+  useBasketPrefill(store.data, basketKey({ slug, market }));
   if (!store.data) {
     return (
       <main id="main" className="mx-auto max-w-[760px] px-4 py-20">
@@ -159,10 +164,10 @@ export function CheckoutPage({ slug }: { slug: string }) {
   }
   return (
     <>
-      <ShopHeader slug={slug} name={store.data.displayName} />
+      <ShopHeader scope={{ slug, market }} name={store.data.displayName} />
       <main id="main" className="mx-auto flex max-w-container flex-col gap-6 px-4 pb-16 pt-4 sm:px-8">
         <h1 className="motion-rise text-h1">Checkout</h1>
-        <CheckoutForm store={store.data} />
+        <CheckoutForm store={store.data} market={market} />
       </main>
       <ShopFooter name={store.data.displayName} />
     </>

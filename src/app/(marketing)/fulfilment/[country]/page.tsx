@@ -1,3 +1,4 @@
+import type { PublicCountry } from "@/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -12,9 +13,11 @@ import { FaqSection } from "@/features/marketing/faq";
 import { loadLiveCountries, loadMarket } from "@/features/marketing/market-data";
 import { marketDescription, marketFaq, marketTitle } from "@/features/marketing/market-copy";
 import { scheduleOffers } from "@/features/marketing/market-offers";
-import { capitalised, countryPath, countryPhrase, fulfilmentWord } from "@/features/marketing/markets";
+import { capitalised, countryPath, countryPhrase, fulfilmentWord, isWholesale } from "@/features/marketing/markets";
 import { PageIntro, PageSection } from "@/features/marketing/page-intro";
 import { HowItWorks, TrustStrip } from "@/features/marketing/sections";
+import { marketHeadline, wholesaleDescription, wholesaleFaq, wholesaleTitle } from "@/features/marketing/wholesale-copy";
+import { WholesaleMarket } from "@/features/marketing/wholesale-market";
 import { BRAND } from "@/lib/brand";
 import { PRIVATE_PAGE, publicPage } from "@/lib/site";
 import { breadcrumbs, faqPage, fulfilmentService, priceOffers } from "@/lib/structured-data";
@@ -26,6 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!market) {
     return { title: "Market", ...PRIVATE_PAGE };
   }
+  if (isWholesale(market.country)) {
+    return publicPage({ title: wholesaleTitle(market.country), description: wholesaleDescription(market.country), path: countryPath(market.country) });
+  }
   return publicPage({ title: marketTitle(market), description: marketDescription(market), path: countryPath(market.country) });
 }
 
@@ -35,6 +41,9 @@ export default async function MarketPage({ params }: Props) {
     notFound();
   }
   const { country, prices } = market;
+  if (isWholesale(country)) {
+    return <WholesaleMarketPage country={country} />;
+  }
   const word = fulfilmentWord(country.code);
   const path = countryPath(country);
   const place = countryPhrase(country);
@@ -92,15 +101,37 @@ export default async function MarketPage({ params }: Props) {
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[17px]">
               {others.map((other) => (
                 <li key={other.code}>
-                  <Link href={countryPath(other)}>
-                    {capitalised(fulfilmentWord(other.code))} in {countryPhrase(other)}
-                  </Link>
+                  <Link href={countryPath(other)}>{marketHeadline(other)}</Link>
                 </li>
               ))}
             </ul>
           </PageSection>
         ) : null}
         <div className="pb-24" />
+      </main>
+      <MarketingFooter />
+    </>
+  );
+}
+
+function WholesaleMarketPage({ country }: { country: PublicCountry }) {
+  const path = countryPath(country);
+  return (
+    <>
+      <MarketingHeader />
+      <JsonLd
+        data={[
+          fulfilmentService(wholesaleTitle(country), wholesaleDescription(country), [country.name], path),
+          faqPage(wholesaleFaq(country)),
+          breadcrumbs([
+            { name: BRAND.name, path: "/" },
+            { name: "Fulfilment", path: "/fulfilment" },
+            { name: country.name, path },
+          ]),
+        ]}
+      />
+      <main id="main" className="mx-auto max-w-container px-4 pb-24 sm:px-8">
+        <WholesaleMarket country={country} />
       </main>
       <MarketingFooter />
     </>

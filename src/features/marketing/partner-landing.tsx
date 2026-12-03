@@ -1,4 +1,4 @@
-import type { PartnerProgrammeView } from "@/shared";
+import type { PartnerProgrammeView, PublicCountry } from "@/shared";
 
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -8,6 +8,7 @@ import { percent } from "@/features/partners/partner-display";
 import { formatMoney, localeFor } from "@/lib/format";
 
 import type { FaqItem } from "./faq";
+import { listNames } from "./live-countries";
 
 const BENEFITS: ReadonlyArray<{ title: string; body: string; tone: Tone }> = [
   { title: "No upfront cost", body: "No fees to join and nothing to buy. Shelving helps, but a clean, dry, lockable room is enough to start.", tone: "yellow" },
@@ -40,6 +41,10 @@ export const PARTNER_FAQ: readonly FaqItem[] = [
   {
     question: "What do you keep about me?",
     answer: "Only what we need. Your ID check is done by our identity partner and we never receive the document. Proof of address is deleted after our decision.",
+  },
+  {
+    question: "Can I do this in a rented home?",
+    answer: "Yes, if your landlord agrees in writing. If you have a mortgage, check with your lender. Either way, tell your home insurer before you start. We ask you to confirm this when you apply.",
   },
   { question: "Can I stop?", answer: "Yes. Tell us and we'll move the stock out before the partnership ends." },
 ];
@@ -127,6 +132,22 @@ export function EarningsExamples({ programmes }: { programmes: readonly PartnerP
         })}
       </div>
     </section>
+  );
+}
+
+export function WholesalePartnerNote({ countries }: { countries: readonly PublicCountry[] }) {
+  if (countries.length === 0) {
+    return null;
+  }
+  const names = listNames(countries.map((country) => country.name));
+  return (
+    <NotebookNote tone="sky" tilt="none" className="mt-10 max-w-[760px]">
+      <p className="text-[19px] font-medium">Partners in {names}</p>
+      <p className="mt-1 text-small">
+        Here the stock you look after belongs to Posygo, not to individual vendors. The work and the pay are the same: receive boxes, keep them safe and pack orders. Before you apply, make sure you
+        own the space or have written permission from your landlord or mortgage lender, and tell your home insurer.
+      </p>
+    </NotebookNote>
   );
 }
 

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { FeaturePanel } from "@/components/ui/surfaces";
 import { ExplainerVideo } from "@/features/guide/explainer-video";
+import { WebsiteButtonSection } from "@/features/embed/website-button-section";
 import { WhatsAppButton } from "@/features/marketing/whatsapp-button";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { localeFor } from "@/lib/format";
@@ -36,6 +37,7 @@ export function IntegrationsPage() {
       </section>
       {hasStoreGuide(route) ? <StoreGuide key={route} platform={route} /> : null}
       {route === "API" ? <ApiKeysSection locale={locale} /> : <StoreConnectionsSection key={route} platform={route} locale={locale} />}
+      <WebsiteButtonSection locale={locale} />
       <FeaturePanel
         tone="cocoa"
         stamp="No developer? No problem"

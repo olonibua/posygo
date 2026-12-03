@@ -1,4 +1,4 @@
-import type { CountryStatus, TaxRules } from "@/shared";
+import type { CommercialModel, CountryStatus, TaxRules } from "@/shared";
 
 import type { Tone } from "@/components/ui/tone";
 
@@ -24,6 +24,12 @@ export interface AdminCountry {
   name: string;
   currency: string;
   status: CountryStatus;
+  commercialModel: CommercialModel;
   config: { tax: TaxRules; locale: string; partners?: unknown };
   updatedAt: string;
 }
+
+export const COMMERCIAL_MODEL_DISPLAY: Record<CommercialModel, { label: string; tone: Tone; description: string }> = {
+  FULFILMENT: { label: "Fulfilment", tone: "sky", description: "Sellers keep ownership of their stock, pay storage and packing fees, and sell to customers themselves." },
+  WHOLESALE: { label: "Wholesale", tone: "orange", description: "Posygo buys sellers' stock on deferred payment and sells it to customers as the retailer. Sellers are paid monthly for what sells." },
+};

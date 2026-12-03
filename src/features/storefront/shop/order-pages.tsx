@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { CheckMark } from "@/components/ui/check-mark";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ import { errorMessage } from "@/features/receiving/api-errors";
 import { formatMoney, localeFor } from "@/lib/format";
 
 import { basket } from "../basket-store";
+import { brandReturnFor } from "../brand-return";
+import { basketKey } from "../store-scope";
 import { useReceipt, useSandboxPayment } from "../use-storefront";
 import { OrderReceipt as Receipt } from "./order-receipt";
 
@@ -74,12 +76,15 @@ export function OrderCompletePage() {
   const receipt = useReceipt(valid ? id : "");
   const paid = receipt.data && receipt.data.status !== "PENDING_PAYMENT" && receipt.data.status !== "PAYMENT_FAILED";
   const slugToClear = paid ? receipt.data?.storeSlug : undefined;
+  const marketToClear = receipt.data?.seller.kind === "POSYGO" ? receipt.data.destinationCountryCode : null;
+  const [brandReturn, setBrandReturn] = useState<string | null>(null);
 
   useEffect(() => {
     if (slugToClear) {
-      basket.clear(slugToClear);
+      basket.clear(basketKey({ slug: slugToClear, market: marketToClear }));
+      setBrandReturn(brandReturnFor(slugToClear));
     }
-  }, [slugToClear]);
+  }, [slugToClear, marketToClear]);
 
   if (!valid || receipt.isError) {
     return (
@@ -110,6 +115,16 @@ export function OrderCompletePage() {
         </div>
       )}
       <Receipt order={receipt.data} />
+      {paid && brandReturn ? (
+        <a href={brandReturn} className="text-small underline underline-offset-4">
+          Back to {receipt.data.storeName}
+        </a>
+      ) : null}
+      {paid && brandReturn ? (
+        <a href={brandReturn} className="text-small underline underline-offset-4">
+          Back to {receipt.data.storeName}
+        </a>
+      ) : null}
       <a href="/account" className="text-small underline underline-offset-4">
         See all your orders
       </a>

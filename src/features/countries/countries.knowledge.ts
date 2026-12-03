@@ -1,19 +1,29 @@
-import type { ActivationFeeInput, PartnerProgramme } from "@/shared";
+import type { ActivationFeeInput, ChangeCommercialModelInput, PartnerProgramme } from "@/shared";
 
 import { describePage } from "@/features/assistant/knowledge/types";
 
-export const COUNTRIES_KNOWLEDGE = describePage<PartnerProgramme & ActivationFeeInput>({
+export const COUNTRIES_KNOWLEDGE = describePage<PartnerProgramme & ActivationFeeInput & ChangeCommercialModelInput>({
   route: "/admin/countries",
   title: "Markets",
   purpose: "Every country on the network, its status, its activation fee for new vendors, and the rules for its fulfilment partner programme. Going live needs at least one approved fulfilment hub.",
   steps: [
     "Filter by status to find a country.",
     "Set the activation fee in the card at the top. It is one fee in US dollars for every seller, whatever countries they sell in. Only a super admin can change it.",
-    "Press Partner settings to open that country's partner programme.",
+    "Press Settings to open that country's trading model and partner programme.",
+    "Switch how the country trades if needed. Fulfilment means sellers own their stock. Wholesale means Posygo buys it and sells it.",
     "Set whether it takes applications, the tax and work rules, the safeguards, the custody rules and the tiers.",
     "Save the partner settings.",
   ],
   fields: {
+    commercialModel: {
+      labels: [],
+      meaning: "Fulfilment means sellers keep ownership of their stock and pay storage and packing fees. Wholesale means Posygo buys sellers' stock on deferred payment and sells it as the retailer.",
+    },
+    reason: {
+      labels: [/^Reason for switching/],
+      meaning: "Why the country is changing how it trades. It's kept in the audit log. Switching only works when the country holds no stock and has no open purchase orders.",
+      mistakes: ["Write at least 3 characters."],
+    },
     activationFeeMinor: {
       labels: ["Activation fee"],
       meaning:

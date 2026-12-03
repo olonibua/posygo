@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { CheckoutPage } from "@/features/storefront/shop/checkout-page";
 import { storefrontSlugSchema } from "@/shared";
@@ -13,5 +14,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!storefrontSlugSchema.safeParse(slug).success) {
     notFound();
   }
-  return <CheckoutPage slug={slug} />;
+  return (
+    <Suspense>
+      <CheckoutPage slug={slug} />
+    </Suspense>
+  );
 }

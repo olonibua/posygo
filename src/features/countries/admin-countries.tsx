@@ -15,7 +15,8 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatDate } from "@/lib/format";
 
 import { ActivationFeeCard } from "./activation-fee-form";
-import { type AdminCountry, COUNTRY_STATUS_DISPLAY, describeTax } from "./country-display";
+import { CommercialModelCard } from "./commercial-model-card";
+import { type AdminCountry, COMMERCIAL_MODEL_DISPLAY, COUNTRY_STATUS_DISPLAY, describeTax } from "./country-display";
 import { PartnerProgrammeForm } from "./partner-programme-form";
 
 type StatusFilter = "ALL" | CountryStatus;
@@ -77,7 +78,7 @@ export function AdminCountries() {
               render: (row) => (
                 <div className="flex justify-end">
                   <Button variant="ghost" onClick={() => setSelected(row.code)}>
-                    Partner settings
+                    Settings
                   </Button>
                 </div>
               ),
@@ -88,6 +89,7 @@ export function AdminCountries() {
           empty={countries.isLoading ? "Loading countries…" : <EmptyState title="No countries match" body="Try another status filter." />}
         />
       </div>
+      {selectedCountry ? <CommercialModelCard key={`${selectedCountry.code}:${selectedCountry.commercialModel}`} country={selectedCountry} editable={editable} /> : null}
       {selectedCountry ? <PartnerProgrammeForm key={selectedCountry.code} country={selectedCountry} editable={editable} /> : null}
     </div>
   );
@@ -98,6 +100,7 @@ const COLUMNS: readonly Column<AdminCountry>[] = [
   { key: "name", header: "Country", render: (row) => row.name },
   { key: "currency", header: "Currency", render: (row) => row.currency },
   { key: "tax", header: "Tax", render: (row) => <span className="text-ink-soft">{describeTax(row.config.tax)}</span> },
+  { key: "model", header: "Trades as", render: (row) => <StatusPill tone={COMMERCIAL_MODEL_DISPLAY[row.commercialModel].tone}>{COMMERCIAL_MODEL_DISPLAY[row.commercialModel].label}</StatusPill> },
   { key: "status", header: "Status", render: (row) => <StatusPill tone={COUNTRY_STATUS_DISPLAY[row.status].tone}>{COUNTRY_STATUS_DISPLAY[row.status].label}</StatusPill> },
   { key: "updated", header: "Updated", align: "right", render: (row) => <span className="text-ink-soft">{formatDate(row.updatedAt, "en-GB")}</span> },
 ];

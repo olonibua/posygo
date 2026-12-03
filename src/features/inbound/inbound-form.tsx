@@ -11,6 +11,8 @@ import { Field, FormAlert, Textarea } from "@/components/ui/form-controls";
 import { Paper, Stamp } from "@/components/ui/surfaces";
 import { useFormErrors } from "@/features/catalogue/form-errors";
 import { BoxGuide } from "@/features/stock/box-guide";
+import { type PurchaseOrderChoice, PurchaseOrderPicker } from "@/features/wholesale/purchase-order-picker";
+import { useWholesaleProgramme } from "@/features/wholesale/use-wholesale";
 import { apiRequest } from "@/lib/api/client";
 import { useFormDraft } from "@/lib/drafts/use-form-draft";
 
@@ -60,12 +62,14 @@ function todayIso(): string {
 
 interface InboundFormProps {
   inbound?: InboundDetailView;
+  purchaseOrderId?: string;
   draftKey?: string;
   onSave: (input: InboundInput) => Promise<unknown>;
 }
 
-export function InboundForm({ inbound, draftKey, onSave }: InboundFormProps) {
-  const [values, setValues] = useState<InboundValues>(() => (inbound ? inboundToValues(inbound) : emptyInbound(todayIso())));
+export function InboundForm({ inbound, purchaseOrderId, draftKey, onSave }: InboundFormProps) {
+  const [values, setValues] = useState<InboundValues>(() => (inbound ? inboundToValues(inbound) : emptyInbound(todayIso(), purchaseOrderId)));
+  const programme = useWholesaleProgramme();
   const draft = useFormDraft({ key: draftKey ?? null, values, onRestore: setValues });
   const [saving, setSaving] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -73,6 +77,15 @@ export function InboundForm({ inbound, draftKey, onSave }: InboundFormProps) {
   const products = useQuery({ queryKey: ["vendor", "products", "list", "ACTIVE"], queryFn: () => apiRequest<ProductView[]>("/v1/vendor/products?status=ACTIVE") });
   const set = (patch: Partial<InboundValues>) => setValues((current) => ({ ...current, ...patch }));
   const chooseHub = useCallback((warehouseId: string) => setValues((current) => ({ ...current, warehouseId })), []);
+  const choosePurchaseOrder = useCallback(
+    (choice: PurchaseOrderChoice) =>
+      setValues((current) => ({
+        ...current,
+        purchaseOrderId: choice.id,
+        lines: choice.lines.filter((line) => line.quantity > 0).map((line) => ({ productId: line.productId, quantity: String(line.quantity) })),
+      })),
+    [],
+  );
   const fieldProps = { values, set, errorFor };
 
   async function submit(event: FormEvent) {
@@ -93,6 +106,11 @@ export function InboundForm({ inbound, draftKey, onSave }: InboundFormProps) {
     <form onSubmit={(event) => void submit(event)} className="flex max-w-[880px] flex-col gap-5" noValidate>
       <DraftStatus draft={draft} />
       <FormAlert message={formError} />
+      {programme.data?.commercialModel === "WHOLESALE" ? (
+        <Section title="Purchase order" lead="In this country we buy your stock. Send it against a purchase order you've accepted.">
+          <PurchaseOrderPicker value={values.purchaseOrderId} linesFilled={Boolean(inbound)} error={errorFor("purchaseOrderId")} onChoose={choosePurchaseOrder} />
+        </Section>
+      ) : null}
       <Section title="Where it's going" lead="Choose the hub that will store this stock and send your orders." hint={INBOUND_HINTS.hub}>
         <HubPicker value={values.warehouseId} error={errorFor("warehouseId")} onChange={chooseHub} />
       </Section>
@@ -104,7 +122,9 @@ export function InboundForm({ inbound, draftKey, onSave }: InboundFormProps) {
       </Section>
       <Section
         title="Boxes"
-        lead={values.shippingMode === "POSYGO_BOXES" ? "Which Posygo boxes should we pack your packets into? Each one is priced like a box you send yourself." : "How many boxes of each size are coming."}
+        lead={
+          values.shippingMode === "POSYGO_BOXES" ? "Which Posygo boxes should we pack your packets into? Each one is priced like a box you send yourself." : "How many boxes of each size are coming."
+        }
         hint={INBOUND_HINTS.boxes}
       >
         <ExistingBoxesOption {...fieldProps} />

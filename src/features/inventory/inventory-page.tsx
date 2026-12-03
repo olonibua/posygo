@@ -60,6 +60,19 @@ export function InventoryPage() {
       ),
     },
     { key: "condition", header: "Condition", render: (row) => <StatusPill tone={CONDITION_DISPLAY[row.condition].tone}>{CONDITION_DISPLAY[row.condition].label}</StatusPill> },
+    {
+      key: "owner",
+      header: "Owner",
+      render: (row) =>
+        row.ownedByPosygo ? (
+          <span className="flex flex-col">
+            <StatusPill tone="orange">Bought by Posygo</StatusPill>
+            {row.settleBy ? <span className="mt-1 text-meta text-ink-faint">Settled by {formatDate(row.settleBy, "en-GB")}</span> : null}
+          </span>
+        ) : (
+          <span className="text-ink-soft">You</span>
+        ),
+    },
     { key: "available", header: "Available", align: "right", render: (row) => <span className="tabular-nums">{row.quantityAvailable}</span> },
     { key: "reserved", header: "Reserved", align: "right", render: (row) => <span className="tabular-nums">{row.quantityReserved}</span> },
     {

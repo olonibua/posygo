@@ -5,8 +5,9 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { NotebookNote } from "@/components/ui/surfaces";
 import { loadMarkets } from "@/features/marketing/market-data";
 import { africanBrandsPath } from "@/features/marketing/african-brands-copy";
-import { capitalised, countryPath, countryPhrase, fulfilmentWord } from "@/features/marketing/markets";
+import { countryPath, isWholesale } from "@/features/marketing/markets";
 import { PageIntro } from "@/features/marketing/page-intro";
+import { marketHeadline } from "@/features/marketing/wholesale-copy";
 import { BRAND } from "@/lib/brand";
 import { formatMoney } from "@/lib/format";
 import { publicPage } from "@/lib/site";
@@ -50,16 +51,22 @@ export default async function FulfilmentIndexPage() {
                 <NotebookNote tone={index % 2 === 0 ? "yellow" : "lime"} tilt={index % 2 === 0 ? "left" : "right"}>
                   <h2 className="mt-1 text-[26px] font-medium tracking-[-0.8px]">
                     <Link href={countryPath(market.country)} className="text-ink">
-                      {capitalised(fulfilmentWord(market.country.code))} in {countryPhrase(market.country)}
+                      {marketHeadline(market.country)}
                     </Link>
                   </h2>
-                  <p className="mt-2 text-small">
-                    Billed in {market.country.currency}
-                    {market.prices ? ` · packing from ${formatMoney(market.prices.schedule.fulfilment.baseMinor, market.country.currency, market.country.locale)} an order` : ""}
-                  </p>
-                  <p className="mt-2 text-small">
-                    <Link href={africanBrandsPath(market.country)}>Selling from Africa? See how it works →</Link>
-                  </p>
+                  {isWholesale(market.country) ? (
+                    <p className="mt-2 text-small">We buy your stock and sell it in {market.country.currency}. No storage or packing fees.</p>
+                  ) : (
+                    <>
+                      <p className="mt-2 text-small">
+                        Billed in {market.country.currency}
+                        {market.prices ? ` · packing from ${formatMoney(market.prices.schedule.fulfilment.baseMinor, market.country.currency, market.country.locale)} an order` : ""}
+                      </p>
+                      <p className="mt-2 text-small">
+                        <Link href={africanBrandsPath(market.country)}>Selling from Africa? See how it works →</Link>
+                      </p>
+                    </>
+                  )}
                 </NotebookNote>
               </li>
             ))}

@@ -23,6 +23,7 @@ const FOOTER_LINKS = [
   { href: "/contact", label: "Contact" },
   { href: "/legal/terms", label: "Terms" },
   { href: "/legal/privacy", label: "Privacy" },
+  { href: "/legal/terms-of-sale", label: "Terms of sale" },
 ];
 
 export function MarketingHeader() {

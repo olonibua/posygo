@@ -44,6 +44,7 @@ import * as Support from "@/features/support/support.knowledge";
 import * as Tracking from "@/features/tracking/tracking.knowledge";
 import * as Vendors from "@/features/vendors/vendors.knowledge";
 import * as Warehouses from "@/features/warehouses/warehouses.knowledge";
+import * as Wholesale from "@/features/wholesale/wholesale.knowledge";
 
 import { type PageKnowledge, routeMatches } from "./types";
 
@@ -94,6 +95,7 @@ const SOURCES: ReadonlyArray<Record<string, unknown>> = [
   Tracking,
   Vendors,
   Warehouses,
+  Wholesale,
 ];
 
 function isPage(value: unknown): value is PageKnowledge {

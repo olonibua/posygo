@@ -3,11 +3,12 @@ import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/layout/marketing-chrome";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
+import { NotebookNote } from "@/components/ui/surfaces";
 import { FeeSummary } from "@/features/finance/fee-summary";
 import { FaqSection, type FaqItem } from "@/features/marketing/faq";
 import { loadMarkets } from "@/features/marketing/market-data";
 import { scheduleOffers } from "@/features/marketing/market-offers";
-import { countryPath } from "@/features/marketing/markets";
+import { countryPath, countryPhrase, isWholesale } from "@/features/marketing/markets";
 import { PageIntro, PageSection } from "@/features/marketing/page-intro";
 import { BRAND } from "@/lib/brand";
 import { publicPage } from "@/lib/site";
@@ -32,7 +33,9 @@ const PRICING_FAQ: readonly FaqItem[] = [
 ];
 
 export default async function PricingPage() {
-  const markets = (await loadMarkets()).filter((market) => market.prices !== null);
+  const all = await loadMarkets();
+  const markets = all.filter((market) => market.prices !== null && !isWholesale(market.country));
+  const wholesale = all.filter((market) => isWholesale(market.country));
   return (
     <>
       <MarketingHeader />
@@ -56,7 +59,7 @@ export default async function PricingPage() {
             <ButtonLink href="/signup">Get started →</ButtonLink>
           </div>
         </PageIntro>
-        {markets.length === 0 ? <p className="mt-10 text-ink-soft">Prices appear here when we open our first countries.</p> : null}
+        {markets.length === 0 && wholesale.length === 0 ? <p className="mt-10 text-ink-soft">Prices appear here when we open our first countries.</p> : null}
         {markets.map((market) => (
           <PageSection key={market.country.code} title={market.country.name}>
             <div className="max-w-[640px]">
@@ -65,6 +68,19 @@ export default async function PricingPage() {
                 <Link href={countryPath(market.country)}>More about fulfilment in {market.country.name}</Link>
               </p>
             </div>
+          </PageSection>
+        ))}
+        {wholesale.map(({ country }) => (
+          <PageSection key={country.code} title={country.name}>
+            <NotebookNote tone="lime" tilt="none" className="max-w-[640px]">
+              <p className="text-[19px] font-medium">No fees to pay us in {countryPhrase(country)}</p>
+              <p className="mt-1 text-small">
+                We buy your stock at the wholesale price we agree and sell it in {country.currency}, so there are no storage, packing or delivery fees. You&apos;re paid every month for what sells.
+              </p>
+              <p className="mt-3 text-small">
+                <Link href={countryPath(country)}>How selling in {countryPhrase(country)} works</Link>
+              </p>
+            </NotebookNote>
           </PageSection>
         ))}
         <FaqSection items={PRICING_FAQ} heading="Questions about pricing" />

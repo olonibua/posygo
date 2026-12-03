@@ -1,15 +1,15 @@
-import type { DiscountCodeInput, ProductListingInput, ReturnDecisionInput, StorefrontSettingsInput } from "@/shared";
+import type { DiscountCodeInput, PayoutBankAccountInput, ProductListingInput, ReturnDecisionInput, StorefrontSettingsInput } from "@/shared";
 
 import { describePage } from "@/features/assistant/knowledge/types";
 
-export const STOREFRONT_KNOWLEDGE = describePage<StorefrontSettingsInput & ProductListingInput & DiscountCodeInput & ReturnDecisionInput>({
+export const STOREFRONT_KNOWLEDGE = describePage<StorefrontSettingsInput & ProductListingInput & DiscountCodeInput & ReturnDecisionInput & PayoutBankAccountInput>({
   route: "/storefront",
   title: "Your store",
   purpose: "Sell straight to buyers from the stock held for you. Buyers pay, the hub packs and sends the order, and your share reaches your bank once the return window closes.",
   steps: [
     "Choose your store name and web address, and save your store details.",
     "List at least one product with a price.",
-    "Connect a bank account for your sales.",
+    "Connect a bank account for your sales. In some countries, such as Nigeria, Ghana, Kenya and South Africa, you choose your bank and enter your account number here. Elsewhere you connect it with our payment provider.",
     "Open your store. The one-time set-up fee shown on the page comes from your wallet when you open, unless it's already paid.",
     "Follow store orders and payouts, decide on buyers' return requests, and create discount codes.",
   ],
@@ -46,6 +46,13 @@ export const STOREFRONT_KNOWLEDGE = describePage<StorefrontSettingsInput & Produ
     startsAt: { labels: [], meaning: "When the code starts working. This form doesn't ask for a start date." },
     endsAt: { labels: ["Last day (optional)"], meaning: "The last day the code can be used. Leave it blank for no end date." },
     maxRedemptions: { labels: ["Times it can be used (optional)"], meaning: "How many times the code can be used in total. Leave it blank for no limit." },
+    bankCode: { labels: ["Bank"], meaning: "The bank your sales are paid into. Only shown where you add your bank account on this page." },
+    accountNumber: {
+      labels: ["Account number"],
+      meaning: "Your bank account number, digits only.",
+      mistakes: ["Use 6 to 20 digits.", "In Nigeria we check the number with your bank, so it must match the bank you chose."],
+    },
+    accountName: { labels: ["Name on the account"], meaning: "The name your bank has on the account. Where we can check it with your bank, we use the name your bank gives us." },
     accept: { labels: [], meaning: "Your decision on a buyer's return request: accept it and refund them, or turn it down." },
     refundMinor: { labels: ["Refund"], meaning: "How much to refund the buyer if you accept the return. It can't be more than your share of the sale that's left." },
     note: {

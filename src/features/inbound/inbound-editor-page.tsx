@@ -25,7 +25,7 @@ function OwnerOnly() {
   );
 }
 
-export function NewInboundPage() {
+export function NewInboundPage({ purchaseOrderId }: { purchaseOrderId?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useCurrentUser();
@@ -47,7 +47,11 @@ export function NewInboundPage() {
         lead="Tell us what's coming. It stays a draft until you submit it, so you can change anything first."
       />
       {country ? <SellingDetailsReminder countryCode={country.code} countryName={country.name} /> : null}
-      {hasPermission(user.role, "vendor.stock.manage") ? <InboundForm draftKey={country ? `inbound:new:${country.code.toLowerCase()}` : undefined} onSave={create} /> : <OwnerOnly />}
+      {hasPermission(user.role, "vendor.stock.manage") ? (
+        <InboundForm purchaseOrderId={purchaseOrderId} draftKey={purchaseOrderId ? undefined : country ? `inbound:new:${country.code.toLowerCase()}` : undefined} onSave={create} />
+      ) : (
+        <OwnerOnly />
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import type { StorefrontSettingsView } from "@/shared";
+import { useState } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/chip";
@@ -11,6 +12,7 @@ import { errorMessage } from "@/features/receiving/api-errors";
 import { formatMoney } from "@/lib/format";
 
 import { usePayoutSetup, useStoreAction } from "../use-storefront";
+import { BankPayoutForm } from "./bank-payout-form";
 
 const CHECKS = ["Choose your store name and address", "List at least one product with a price", "Connect a bank account for your sales"] as const;
 
@@ -71,21 +73,56 @@ export function StoreLaunchPanel({ settings, locale, editable }: { settings: Sto
 }
 
 export function StorePayoutCard({ settings, editable }: { settings: StorefrontSettingsView; editable: boolean }) {
+  return settings.payoutRail === "BANK" ? <BankPayoutCard settings={settings} editable={editable} /> : <ConnectPayoutCard settings={settings} editable={editable} />;
+}
+
+function PayoutStatus({ settings }: { settings: StorefrontSettingsView }) {
+  const account = settings.payoutAccount;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Stamp>Sales payouts</Stamp>
+      {account ? (
+        <StatusPill tone={account.status === "ACTIVE" ? "lime" : account.status === "RESTRICTED" ? "pink" : "yellow"}>
+          {account.status === "ACTIVE" ? "Connected" : account.status === "RESTRICTED" ? "Needs attention" : "In progress"}
+        </StatusPill>
+      ) : (
+        <StatusPill tone="sky">To set up</StatusPill>
+      )}
+    </div>
+  );
+}
+
+function BankPayoutCard({ settings, editable }: { settings: StorefrontSettingsView; editable: boolean }) {
+  const account = settings.payoutAccount;
+  const [editing, setEditing] = useState(false);
+  return (
+    <Paper className="flex flex-col gap-3 px-6 py-5">
+      <PayoutStatus settings={settings} />
+      {account?.bankSummary ? <p className="text-small font-medium">{account.bankSummary}</p> : null}
+      <p className="text-small text-ink-soft">
+        Buyers pay us, and we send your share to this bank account once the return window for each order has passed. When you change it, we email you and wait three days before paying into the new
+        account.
+      </p>
+      {editable && (editing || !account) ? (
+        <BankPayoutForm onDone={() => setEditing(false)} onCancel={account ? () => setEditing(false) : undefined} />
+      ) : editable ? (
+        <div className="flex justify-end">
+          <Button variant="ghost" onClick={() => setEditing(true)}>
+            Change bank account
+          </Button>
+        </div>
+      ) : null}
+    </Paper>
+  );
+}
+
+function ConnectPayoutCard({ settings, editable }: { settings: StorefrontSettingsView; editable: boolean }) {
   const setup = usePayoutSetup();
   const refresh = useStoreAction("payouts/refresh", "Bank account checked");
   const account = settings.payoutAccount;
   return (
     <Paper className="flex flex-col gap-3 px-6 py-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Stamp>Sales payouts</Stamp>
-        {account ? (
-          <StatusPill tone={account.status === "ACTIVE" ? "lime" : account.status === "RESTRICTED" ? "pink" : "yellow"}>
-            {account.status === "ACTIVE" ? "Connected" : account.status === "RESTRICTED" ? "Needs attention" : "In progress"}
-          </StatusPill>
-        ) : (
-          <StatusPill tone="sky">To set up</StatusPill>
-        )}
-      </div>
+      <PayoutStatus settings={settings} />
       {account?.bankSummary ? <p className="text-small font-medium">{account.bankSummary}</p> : null}
       <p className="text-small text-ink-soft">
         Buyers pay us, and we send your share to this account once the return window for each order has passed. Your bank details stay with our payment provider.

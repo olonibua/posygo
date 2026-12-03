@@ -11,8 +11,10 @@ import { FormAlert } from "@/components/ui/form-controls";
 import { PageHeader } from "@/components/ui/page-header";
 import { NotebookNote } from "@/components/ui/surfaces";
 import { PageSkeleton } from "@/components/ui/skeleton";
+import { WholesalePriceCard } from "@/features/wholesale/wholesale-price-card";
 import { apiRequest } from "@/lib/api/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
+import { localeFor } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
 import { errorMessage } from "./form-errors";
@@ -96,6 +98,7 @@ export function EditProductPage({ productId }: { productId: string }) {
         }
       />
       <FormAlert message={errorMessage(status.error)} />
+      <WholesalePriceCard product={data} canManage={canManage} locale={localeFor(user.countryCode)} />
       <ProductForm key={data.updatedAt} market={market} product={data} readOnly={!canManage || archived} submitLabel="Save changes" onSave={save} />
     </div>
   );

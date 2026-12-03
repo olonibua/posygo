@@ -9,6 +9,7 @@ import { Paper, StepNumber } from "@/components/ui/surfaces";
 import { africanBrandsPath, africanBrandsTitle } from "@/features/marketing/african-brands-copy";
 import { FaqSection } from "@/features/marketing/faq";
 import { loadLiveCountries } from "@/features/marketing/market-data";
+import { isWholesale } from "@/features/marketing/markets";
 import { PageIntro, PageSection } from "@/features/marketing/page-intro";
 import { TrustStrip } from "@/features/marketing/sections";
 import { STORE_PLATFORMS, type StorePlatformSlug, storePlatformPath } from "@/features/marketing/store-platforms";
@@ -93,11 +94,13 @@ export default async function StorePlatformPage({ params }: Props) {
         {countries.length > 0 ? (
           <PageSection title="Countries your orders can be delivered in">
             <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[17px]">
-              {countries.map((country) => (
-                <li key={country.code}>
-                  <Link href={africanBrandsPath(country)}>{africanBrandsTitle(country)}</Link>
-                </li>
-              ))}
+              {countries
+                .filter((country) => !isWholesale(country))
+                .map((country) => (
+                  <li key={country.code}>
+                    <Link href={africanBrandsPath(country)}>{africanBrandsTitle(country)}</Link>
+                  </li>
+                ))}
             </ul>
           </PageSection>
         ) : null}

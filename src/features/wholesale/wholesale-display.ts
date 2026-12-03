@@ -1,0 +1,31 @@
+import type { ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus } from "@/shared";
+
+import type { Tone } from "@/components/ui/tone";
+
+export const WHOLESALE_KEY = ["wholesale"] as const;
+
+export const PURCHASE_ORDER_STATUS_DISPLAY: Record<PurchaseOrderStatus, { label: string; tone: Tone }> = {
+  DRAFT: { label: "Draft", tone: "cocoa" },
+  SENT: { label: "Waiting for you", tone: "yellow" },
+  ACCEPTED: { label: "Accepted", tone: "sky" },
+  REJECTED: { label: "Declined", tone: "pink" },
+  RECEIVED: { label: "Received", tone: "lime" },
+  CANCELLED: { label: "Cancelled", tone: "cocoa" },
+};
+
+export const ADMIN_PURCHASE_ORDER_STATUS_LABELS: Record<PurchaseOrderStatus, string> = {
+  DRAFT: "Draft",
+  SENT: "Sent to seller",
+  ACCEPTED: "Accepted",
+  REJECTED: "Declined",
+  RECEIVED: "Received",
+  CANCELLED: "Cancelled",
+};
+
+export const PURCHASE_ORDER_ACTION_LABELS: Record<PurchaseOrderAction, string> = { SEND: "Send to seller", ACCEPT: "Accept order", REJECT: "Decline", CANCEL: "Cancel order" };
+
+export const PRICE_STATUS_DISPLAY: Record<ProductPriceStatus, { label: string; tone: Tone }> = {
+  PENDING: { label: "In review", tone: "yellow" },
+  APPROVED: { label: "Approved", tone: "lime" },
+  REJECTED: { label: "Needs changes", tone: "pink" },
+};

@@ -3,9 +3,10 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Reveal } from "@/components/ui/reveal";
 import { Stamp } from "@/components/ui/surfaces";
 import { FaqSection } from "@/features/marketing/faq";
-import { fetchPartnerProgrammes } from "@/features/marketing/live-countries";
+import { fetchLiveCountries, fetchPartnerProgrammes } from "@/features/marketing/live-countries";
 import { PartnerApplicationForm } from "@/features/marketing/partner-application-form";
-import { EarningsExamples, PARTNER_FAQ, PartnerBenefits, PartnerHero, VerificationSteps } from "@/features/marketing/partner-landing";
+import { isWholesale } from "@/features/marketing/markets";
+import { EarningsExamples, PARTNER_FAQ, PartnerBenefits, PartnerHero, VerificationSteps, WholesalePartnerNote } from "@/features/marketing/partner-landing";
 import { publicPage } from "@/lib/site";
 import { breadcrumbs, faqPage } from "@/lib/structured-data";
 
@@ -16,7 +17,9 @@ export const metadata = publicPage({
 });
 
 export default async function PartnersPage() {
-  const programmes = await fetchPartnerProgrammes();
+  const [programmes, countries] = await Promise.all([fetchPartnerProgrammes(), fetchLiveCountries()]);
+  const taking = new Set(programmes.map((programme) => programme.countryCode));
+  const wholesale = countries.filter((country) => isWholesale(country) && taking.has(country.code));
   return (
     <>
       <MarketingHeader />
@@ -33,6 +36,7 @@ export default async function PartnersPage() {
         <PartnerHero />
         <div className="mx-auto max-w-container px-4 sm:px-8">
           <PartnerBenefits />
+          <WholesalePartnerNote countries={wholesale} />
           <Reveal>
             <EarningsExamples programmes={programmes} />
           </Reveal>

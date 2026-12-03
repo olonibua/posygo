@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicProductView, StorefrontTone } from "@/shared";
+import type { PublicProductView, SellerView, StorefrontTone } from "@/shared";
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
@@ -13,17 +13,18 @@ import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
 import { basket, useBasket } from "../basket-store";
+import { basketKey, type StoreScope, storeHref } from "../store-scope";
 
-export function ShopHeader({ slug, name }: { slug: string; name: string }) {
-  const lines = useBasket(slug);
+export function ShopHeader({ scope, name }: { scope: StoreScope; name: string }) {
+  const lines = useBasket(basketKey(scope));
   const count = lines.reduce((total, line) => total + line.quantity, 0);
   return (
     <div className="mx-auto max-w-container px-4 sm:px-8">
       <nav aria-label="Store" className="flex h-[76px] items-center justify-between gap-4">
-        <Link href={`/store/${slug}`} className="truncate text-[22px] font-semibold tracking-[-0.6px] text-ink no-underline">
+        <Link href={storeHref(scope)} className="truncate text-[22px] font-semibold tracking-[-0.6px] text-ink no-underline">
           {name}
         </Link>
-        <Link href={`/store/${slug}/checkout`} className="motion-press inline-flex items-center gap-2 rounded-chip bg-ink px-[18px] py-3 text-small font-medium text-on-ink no-underline">
+        <Link href={storeHref(scope, "/checkout")} className="motion-press inline-flex items-center gap-2 rounded-chip bg-ink px-[18px] py-3 text-small font-medium text-on-ink no-underline">
           Basket
           <span key={count} className="motion-pop inline-flex min-w-6 justify-center rounded-full bg-yellow px-1.5 text-cocoa tabular-nums">
             {count}
@@ -64,9 +65,16 @@ export function ProductArt({ product, tone, className }: { product: Pick<PublicP
   );
 }
 
-export function ProductCard({ product, slug, locale, showStore = false }: { product: PublicProductView; slug: string; locale: string; showStore?: boolean }) {
+interface ProductCardProps {
+  product: PublicProductView;
+  scope: StoreScope;
+  locale: string;
+  showStore?: boolean;
+}
+
+export function ProductCard({ product, scope, locale, showStore = false }: ProductCardProps) {
   function add() {
-    basket.add(slug, { productId: product.id, name: product.name, priceMinor: product.priceMinor });
+    basket.add(basketKey(scope), { productId: product.id, name: product.name, priceMinor: product.priceMinor });
     toast.success("Added to your basket", product.name);
   }
   return (
@@ -74,7 +82,7 @@ export function ProductCard({ product, slug, locale, showStore = false }: { prod
       <ProductArt product={product} tone={product.store.tone} />
       <div className="flex flex-1 flex-col gap-1 px-1">
         {showStore ? (
-          <Link href={`/store/${product.store.slug}`} className="text-meta font-normal text-ink-soft underline-offset-4 hover:underline">
+          <Link href={storeHref({ slug: product.store.slug, market: scope.market })} className="text-meta font-normal text-ink-soft underline-offset-4 hover:underline">
             {product.store.displayName}
           </Link>
         ) : null}
@@ -92,5 +100,17 @@ export function ProductCard({ product, slug, locale, showStore = false }: { prod
         </Chip>
       )}
     </article>
+  );
+}
+
+export function SellerLine({ seller, countryCode }: { seller: SellerView; countryCode: string }) {
+  if (seller.kind !== "POSYGO") {
+    return null;
+  }
+  return (
+    <p className="text-meta font-normal text-ink-faint">
+      Sold and shipped by {seller.name}
+      {seller.address ? `, ${seller.address}` : ""}, under our <Link href={`/legal/terms-of-sale?country=${countryCode}`}>Terms of Sale</Link>.
+    </p>
   );
 }

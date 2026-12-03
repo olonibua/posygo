@@ -28,6 +28,7 @@ export function describeBoxes(counts: BoxCounts | null): string {
 
 export function InboundFacts({ inbound }: { inbound: InboundDetailView }) {
   const rows: Array<[string, string]> = [
+    ...(inbound.purchaseOrder ? ([["Purchase order", inbound.purchaseOrder.reference]] as Array<[string, string]>) : []),
     ["Hub", inbound.warehouseName],
     ["Shipping", SHIPPING_MODE_LABELS[inbound.shippingMode].label],
     ["Expected", formatDate(inbound.expectedArrivalDate, "en-GB")],

@@ -34,6 +34,7 @@ export const PRIVATE_PATHS = [
   "/admin",
   "/overview",
   "/inbound",
+  "/purchase-orders",
   "/inventory",
   "/orders",
   "/products",

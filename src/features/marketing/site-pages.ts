@@ -5,7 +5,8 @@ import { fetchPublic } from "@/lib/api/public-server";
 import { africanBrandsDescription, africanBrandsPath, africanBrandsTitle } from "./african-brands-copy";
 import { GUIDES } from "./guides";
 import { STORE_PLATFORMS, storePlatformPath } from "./store-platforms";
-import { capitalised, countryPath, countryPhrase, fulfilmentWord } from "./markets";
+import { countryPath, countryPhrase, fulfilmentWord, isWholesale } from "./markets";
+import { marketHeadline, wholesaleDescription } from "./wholesale-copy";
 import { FEATURES } from "@/lib/features";
 
 export interface SitePage {
@@ -37,11 +38,13 @@ export async function sitePages(): Promise<SitePage[]> {
   const [countries, stores] = await Promise.all([fetchPublic<PublicCountry[]>("/v1/countries"), FEATURES.marketplace ? fetchPublic<PublicStoreListing[]>("/v1/public/stores") : null]);
   const markets = (countries ?? []).map((country) => ({
     path: countryPath(country),
-    title: `${capitalised(fulfilmentWord(country.code))} in ${countryPhrase(country)}`,
-    summary: `Prices and how ${fulfilmentWord(country.code)} works in ${countryPhrase(country)}.`,
+    title: marketHeadline(country),
+    summary: isWholesale(country) ? wholesaleDescription(country) : `Prices and how ${fulfilmentWord(country.code)} works in ${countryPhrase(country)}.`,
     priority: 0.9,
   }));
-  const africanBrands = (countries ?? []).map((country) => ({ path: africanBrandsPath(country), title: africanBrandsTitle(country), summary: africanBrandsDescription(country), priority: 0.9 }));
+  const africanBrands = (countries ?? [])
+    .filter((country) => !isWholesale(country))
+    .map((country) => ({ path: africanBrandsPath(country), title: africanBrandsTitle(country), summary: africanBrandsDescription(country), priority: 0.9 }));
   const platforms = Object.values(STORE_PLATFORMS).map((platform) => ({ path: storePlatformPath(platform.slug), title: platform.title, summary: platform.description, priority: 0.9 }));
   const guides = GUIDES.map((guide) => ({ path: `/guides/${guide.slug}`, title: guide.title, summary: guide.description, updated: guide.updated, priority: 0.6 }));
   const shops = (stores ?? []).map((store) => ({ path: `/store/${store.slug}`, title: store.displayName, summary: `An independent shop on Posygo.`, updated: store.updatedAt, priority: 0.5 }));

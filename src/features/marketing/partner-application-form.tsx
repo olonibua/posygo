@@ -27,6 +27,7 @@ interface FormState {
   refereeName: string;
   refereeContact: string;
   refereeRelationship: string;
+  premisesPermission: boolean;
   consent: boolean;
 }
 
@@ -43,11 +44,12 @@ const EMPTY: FormState = {
   refereeName: "",
   refereeContact: "",
   refereeRelationship: "",
+  premisesPermission: false,
   consent: false,
 };
 
 function withoutConsent(form: FormState): Partial<FormState> {
-  return { ...form, consent: false };
+  return { ...form, premisesPermission: false, consent: false };
 }
 
 export function PartnerApplicationForm({ programmes }: { programmes: readonly PartnerProgrammeView[] }) {
@@ -88,6 +90,7 @@ export function PartnerApplicationForm({ programmes }: { programmes: readonly Pa
         spaceDescription: form.spaceDescription,
         heardFrom: form.heardFrom as HeardFrom,
         referee: { name: form.refereeName, contact: form.refereeContact, relationship: form.refereeRelationship },
+        premisesPermission: true,
         consent: true,
       },
       { onSuccess: () => void draft.clear() },
@@ -141,6 +144,14 @@ export function PartnerApplicationForm({ programmes }: { programmes: readonly Pa
             )}
           </Field>
         </div>
+        <div className="md:col-span-2">
+          <Checkbox
+            label="I own this space, or my landlord or mortgage lender has agreed in writing that I can store and pack goods there. I'll tell my home insurer before I start."
+            checked={form.premisesPermission}
+            onChange={(event) => set({ premisesPermission: event.target.checked })}
+            error={error("premisesPermission")}
+          />
+        </div>
         <fieldset className="grid gap-4 md:col-span-2 md:grid-cols-3">
           <legend className="mb-2 text-body font-semibold">A referee from your community</legend>
           {text("Their name", "refereeName", "referee.name")}
@@ -168,7 +179,7 @@ export function PartnerApplicationForm({ programmes }: { programmes: readonly Pa
           />
         </div>
         <div className="flex justify-end md:col-span-2">
-          <Button type="submit" variant="yellow" size="lg" loading={apply.isPending} disabled={!form.consent || !form.heardFrom || !form.countryCode}>
+          <Button type="submit" variant="yellow" size="lg" loading={apply.isPending} disabled={!form.consent || !form.premisesPermission || !form.heardFrom || !form.countryCode}>
             Send application →
           </Button>
         </div>

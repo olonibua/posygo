@@ -13,12 +13,15 @@ import { cn } from "@/lib/cn";
 import { formatMoney, localeFor } from "@/lib/format";
 
 import { useBasket } from "../basket-store";
+import { basketKey, storeHref, useStoreMarket } from "../store-scope";
 import { usePublicStore } from "../use-storefront";
-import { ProductCard, ShopFooter, ShopHeader } from "./shop-parts";
+import { ProductCard, SellerLine, ShopFooter, ShopHeader } from "./shop-parts";
 
 export function StorePage({ slug, initialStore }: { slug: string; initialStore?: PublicStoreView }) {
-  const store = usePublicStore(slug, initialStore);
-  const lines = useBasket(slug);
+  const market = useStoreMarket();
+  const scope = { slug, market };
+  const store = usePublicStore(slug, initialStore, market);
+  const lines = useBasket(basketKey(scope));
   const cancelled = useSearchParams().get("checkout") === "cancelled";
   const data = store.data;
   if (!data) {
@@ -37,7 +40,7 @@ export function StorePage({ slug, initialStore }: { slug: string; initialStore?:
   const count = lines.reduce((total, line) => total + line.quantity, 0);
   return (
     <>
-      <ShopHeader slug={slug} name={data.displayName} />
+      <ShopHeader scope={scope} name={data.displayName} />
       <main id="main" className="mx-auto flex max-w-container flex-col gap-8 px-4 pb-24 pt-4 sm:px-8">
         <section className={cn("motion-rise relative overflow-hidden rounded-tile px-6 py-9 sm:px-10", toneSurface[data.tone])}>
           <img src="/brand/confetti-scatter.svg" alt="" aria-hidden className="pointer-events-none absolute -right-6 -top-4 w-[260px] opacity-60" />
@@ -55,6 +58,7 @@ export function StorePage({ slug, initialStore }: { slug: string; initialStore?:
             </Chip>
           </div>
         </section>
+        <SellerLine seller={data.seller} countryCode={data.countryCode} />
         {cancelled ? (
           <NotebookNote tone="sky" tilt="none" className="max-w-[640px]">
             <p className="text-small">Payment wasn&apos;t completed, so you haven&apos;t been charged. Your basket is still here.</p>
@@ -66,7 +70,7 @@ export function StorePage({ slug, initialStore }: { slug: string; initialStore?:
           <ul className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
             {data.products.map((product) => (
               <li key={product.id}>
-                <ProductCard product={product} slug={slug} locale={locale} />
+                <ProductCard product={product} scope={scope} locale={locale} />
               </li>
             ))}
           </ul>
@@ -78,7 +82,7 @@ export function StorePage({ slug, initialStore }: { slug: string; initialStore?:
             <span className="text-small">
               {count} {count === 1 ? "item" : "items"} · <span className="font-semibold tabular-nums">{formatMoney(subtotal, data.currency, locale)}</span>
             </span>
-            <ButtonLink href={`/store/${slug}/checkout`} variant="yellow">
+            <ButtonLink href={storeHref(scope, "/checkout")} variant="yellow">
               Check out →
             </ButtonLink>
           </div>

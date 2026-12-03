@@ -1,5 +1,6 @@
 import type { HubView } from "@/shared";
 import Link from "next/link";
+import type { ComponentProps } from "react";
 
 import { ButtonLink } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -17,12 +18,21 @@ const TRUST_POINTS: ReadonlyArray<{ title: string; body: string; tone: Tone }> =
   { title: "Claims credited fast", body: "Lost or damaged stock is credited to your wallet.", tone: "pink" },
 ];
 
-const STEPS = [
+type NoteProps = ComponentProps<typeof NotebookNote>;
+
+export interface HowItWorksStep {
+  title: string;
+  body: string;
+  tone: NonNullable<NoteProps["tone"]>;
+  tilt: NonNullable<NoteProps["tilt"]>;
+}
+
+const STEPS: readonly HowItWorksStep[] = [
   { title: "Choose your countries.", body: "Pick the countries your customers are in. We store your stock there, close to them.", tone: "yellow", tilt: "left" },
   { title: "Send your stock.", body: "Declare the shipment and send it in. Every box is counted and photographed when it arrives.", tone: "lime", tilt: "right" },
   { title: "Sell as usual.", body: "Orders come in from your shop or a spreadsheet. We pick, pack and photograph each parcel.", tone: "sky", tilt: "slight" },
   { title: "Customers get it in days.", body: "Parcels go out with tracking from inside their country, so delivery is quick and you can see every step.", tone: "pink", tilt: "left" },
-] as const;
+];
 
 const SAFEGUARDS: ReadonlyArray<{ label: string; tone: Tone }> = [
   { label: "Counted on arrival", tone: "sky" },
@@ -48,13 +58,13 @@ export function TrustStrip() {
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ steps = STEPS, heading = "From your supplier to your customer's door." }: { steps?: readonly HowItWorksStep[]; heading?: string }) {
   return (
     <section id="how-it-works" className="pt-24 sm:pt-[120px]">
       <Stamp>How it works</Stamp>
-      <h2 className="mt-3.5 max-w-[820px] text-[44px] font-medium leading-[46px] tracking-[-1.8px] md:text-display">From your supplier to your customer&apos;s door.</h2>
+      <h2 className="mt-3.5 max-w-[820px] text-[44px] font-medium leading-[46px] tracking-[-1.8px] md:text-display">{heading}</h2>
       <div className="mt-14 grid gap-[28px] md:grid-cols-2 xl:grid-cols-4">
-        {STEPS.map((step, index) => (
+        {steps.map((step, index) => (
           <NotebookNote key={step.title} tone={step.tone} tilt={step.tilt} className={index % 2 === 1 ? "min-h-[260px] pt-[26px] xl:mt-[26px]" : "min-h-[260px] pt-[26px]"}>
             <StepNumber value={index + 1} />
             <h3 className="mb-2.5 mt-[18px] text-[26px] font-medium leading-[28px] tracking-[-0.9px]">{step.title}</h3>

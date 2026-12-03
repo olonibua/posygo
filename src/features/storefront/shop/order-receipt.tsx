@@ -8,6 +8,7 @@ import { Paper, Stamp } from "@/components/ui/surfaces";
 import { formatDate, formatMoney, localeFor } from "@/lib/format";
 
 import { DELIVERY_LABEL, ORDER_STATUS_DISPLAY } from "../storefront-display";
+import { SellerLine } from "./shop-parts";
 
 export function OrderReceipt({ order, children }: { order: StorefrontOrderView; children?: ReactNode }) {
   const locale = localeFor(order.destinationCountryCode);
@@ -45,6 +46,7 @@ export function OrderReceipt({ order, children }: { order: StorefrontOrderView; 
         Order {order.reference} · placed {formatDate(order.createdAt, locale)}
         {order.buyerName ? ` · going to ${order.buyerName}, ${order.recipientCity}` : ""}
       </p>
+      <SellerLine seller={order.seller} countryCode={order.destinationCountryCode} />
       {children}
     </Paper>
   );

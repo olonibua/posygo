@@ -43,7 +43,7 @@ export function MarketplacePage({ countries, initial }: MarketplaceProps) {
         <ul className="stagger grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {products.data!.map((product) => (
             <li key={product.id}>
-              <ProductCard product={product} slug={product.store.slug} locale={country.locale} showStore />
+              <ProductCard product={product} scope={{ slug: product.store.slug, market: country.commercialModel === "WHOLESALE" ? country.code : null }} locale={country.locale} showStore />
             </li>
           ))}
         </ul>
