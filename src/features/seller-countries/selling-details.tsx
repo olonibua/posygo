@@ -32,7 +32,7 @@ function initialAnswers(requirements: readonly SellerRequirementView[]): Record<
 
 export function SellingDetailsStatus({ countryCode }: { countryCode: string }) {
   const details = useSellingDetails(countryCode);
-  if (!details.data) {
+  if (!details.data || details.data.requirements.length === 0) {
     return null;
   }
   return details.data.complete ? (
@@ -50,7 +50,7 @@ export function SellingDetails({ countryCode, countryName }: { countryCode: stri
   const user = useCurrentUser();
   const details = useSellingDetails(countryCode);
   const [open, setOpen] = useState(false);
-  if (!details.data) {
+  if (!details.data || details.data.requirements.length === 0) {
     return null;
   }
   const canEdit = hasPermission(user.role, "vendor.markets.manage");

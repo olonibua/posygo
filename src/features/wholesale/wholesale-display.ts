@@ -1,4 +1,4 @@
-import type { ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus } from "@/shared";
+import type { ProductCountryPriceView, ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus, ShipReadiness } from "@/shared";
 
 import type { Tone } from "@/components/ui/tone";
 
@@ -29,3 +29,10 @@ export const PRICE_STATUS_DISPLAY: Record<ProductPriceStatus, { label: string; t
   APPROVED: { label: "Approved", tone: "lime" },
   REJECTED: { label: "Needs changes", tone: "pink" },
 };
+
+export function describeOffer(offer: Pick<ProductCountryPriceView, "unitsAvailable" | "minimumOrderUnits" | "shipReadiness">): string {
+  const minimum = offer.minimumOrderUnits ? ` · minimum ${offer.minimumOrderUnits}` : "";
+  return `${offer.unitsAvailable} available${minimum} · ${SHIP_READINESS_LABELS[offer.shipReadiness].toLowerCase()}`;
+}
+
+export const SHIP_READINESS_LABELS: Record<ShipReadiness, string> = { READY_NOW: "Ready now", WITHIN_A_WEEK: "Within a week", WITHIN_A_MONTH: "Within a month", OVER_A_MONTH: "More than a month" };

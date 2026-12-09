@@ -35,12 +35,12 @@ export function ShopHeader({ scope, name }: { scope: StoreScope; name: string })
   );
 }
 
-export function ShopFooter({ name }: { name: string }) {
+export function ShopFooter({ name, seller }: { name: string; seller: SellerView }) {
   return (
     <div className="mx-auto max-w-container px-4 sm:px-8">
       <footer className="flex flex-col items-center justify-between gap-3 border-t border-line py-9 text-small text-ink-soft md:flex-row">
         <span>
-          Sold by {name} ·{" "}
+          {seller.kind === "POSYGO" ? `${name} · Sold by ${seller.name}` : `Sold by ${name}`} ·{" "}
           <Link href="/account" className="text-ink-soft underline-offset-4 hover:underline">
             Your orders
           </Link>

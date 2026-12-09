@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { FeaturePanel } from "@/components/ui/surfaces";
 import { PageSkeleton } from "@/components/ui/skeleton";
 import { TrustCard } from "@/features/custody/trust-card";
+import { useIsWholesale, WholesaleTeamVideo } from "@/features/guide/wholesale-videos";
 import { countryName } from "@/features/onboarding/display";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatMoney, localeFor } from "@/lib/format";
@@ -23,6 +24,7 @@ export function PartnershipPage() {
   const lead = user.role === "FULFILMENT_PARTNER";
   useProviderReturn();
   const partner = overview.data;
+  const wholesale = useIsWholesale(partner?.countryCode);
   if (!partner) {
     return overview.isError ? <p className="text-ink-soft">{"We couldn't load your partnership. Try again shortly."}</p> : <PageSkeleton />;
   }
@@ -44,6 +46,7 @@ export function PartnershipPage() {
         </FeaturePanel>
       ) : null}
       {partner.status === "ACTIVE" ? <HubStockSummary /> : null}
+      {operating && wholesale ? <WholesaleTeamVideo /> : null}
       {lead ? (
         <>
           {operating ? <Scorecard tierName={partner.tier.name} /> : null}

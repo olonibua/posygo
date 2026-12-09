@@ -169,7 +169,7 @@ export function CheckoutPage({ slug }: { slug: string }) {
         <h1 className="motion-rise text-h1">Checkout</h1>
         <CheckoutForm store={store.data} market={market} />
       </main>
-      <ShopFooter name={store.data.displayName} />
+      <ShopFooter name={store.data.displayName} seller={store.data.seller} />
     </>
   );
 }

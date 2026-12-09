@@ -15,7 +15,7 @@ import { apiRequest } from "@/lib/api/client";
 import { countOf, formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
-import { WHOLESALE_KEY } from "./wholesale-display";
+import { describeOffer, WHOLESALE_KEY } from "./wholesale-display";
 
 const LOCALE = "en-GB";
 
@@ -123,10 +123,12 @@ export function NewPurchaseOrderPage() {
                       <span className="text-small text-ink-soft">
                         {product.productCode} · {formatMoney(product.wholesaleMinor, product.currency, LOCALE)} each
                       </span>
+                      <span className="text-small text-ink-soft">{describeOffer(product)}</span>
                     </div>
                     <Input
                       aria-label={`Units of ${product.productName}`}
                       inputMode="numeric"
+                      disabled={product.unitsAvailable === 0}
                       value={quantities[product.productId] ?? ""}
                       onChange={(event) => setQuantities((current) => ({ ...current, [product.productId]: event.target.value.replace(/\D/g, "") }))}
                     />

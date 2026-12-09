@@ -88,7 +88,7 @@ export function StorePage({ slug, initialStore }: { slug: string; initialStore?:
           </div>
         </div>
       ) : null}
-      <ShopFooter name={data.displayName} />
+      <ShopFooter name={data.displayName} seller={data.seller} />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { EmptyState, FilterTabs } from "@/components/ui/navigation-controls";
 import { PageHeader } from "@/components/ui/page-header";
 import { LoadingRows } from "@/components/ui/skeleton";
+import { ShoppingVideo } from "@/features/guide/wholesale-videos";
 
 import { useMarketplace } from "../use-storefront";
 import { ProductCard } from "./shop-parts";
@@ -35,6 +36,7 @@ export function MarketplacePage({ countries, initial }: MarketplaceProps) {
           onChange={(code) => router.replace(`/marketplace?country=${code}`, { scroll: false })}
         />
       ) : null}
+      {country.commercialModel === "WHOLESALE" && (products.data ?? []).length > 0 ? <ShoppingVideo /> : null}
       {products.isLoading ? (
         <LoadingRows columns={4} />
       ) : (products.data ?? []).length === 0 ? (

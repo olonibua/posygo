@@ -18,7 +18,7 @@ import { apiRequest } from "@/lib/api/client";
 import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
-import { PRICE_STATUS_DISPLAY, WHOLESALE_KEY } from "./wholesale-display";
+import { describeOffer, PRICE_STATUS_DISPLAY, WHOLESALE_KEY } from "./wholesale-display";
 
 const LOCALE = "en-GB";
 const PRICES_KEY = [...WHOLESALE_KEY, "admin", "prices"];
@@ -111,6 +111,7 @@ function PriceDecision({ price, onDone }: { price: ProductCountryPriceView; onDo
       <Stamp>
         {price.productName} · {price.vendorName}
       </Stamp>
+      <p className="text-small">Stock offered: {describeOffer(price)}</p>
       <div className="grid gap-5 sm:grid-cols-2">
         <MoneyField label="Selling price, incl. VAT" hint="What customers pay." currency={price.currency} value={selling} onChange={setSelling} />
         <p className="self-end pb-3 text-small text-ink-soft">{marginText}</p>

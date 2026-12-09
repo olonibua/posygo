@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProductCountryPriceView, type ProductView, WHOLESALE_CATEGORIES, type WholesaleCategory } from "@/shared";
+import { type ProductCountryPriceView, type ProductView, SHIP_READINESS, type ShipReadiness, WHOLESALE_CATEGORIES, type WholesaleCategory } from "@/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
@@ -17,13 +17,16 @@ import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
 import { useWholesaleProgramme } from "./use-wholesale";
-import { PRICE_STATUS_DISPLAY, WHOLESALE_KEY } from "./wholesale-display";
+import { PRICE_STATUS_DISPLAY, SHIP_READINESS_LABELS, WHOLESALE_KEY } from "./wholesale-display";
 
 interface PriceValues {
   category: WholesaleCategory | "";
   wholesale: string;
   rrp: string;
   commodityCode: string;
+  unitsAvailable: string;
+  minimumOrderUnits: string;
+  shipReadiness: ShipReadiness;
 }
 
 export function WholesalePriceCard({ product, canManage, locale }: { product: ProductView; canManage: boolean; locale: string }) {
@@ -65,6 +68,14 @@ interface PriceFormProps {
   path: (base: string) => string;
 }
 
+function wholeNumber(value: string): number | null {
+  return value === "" ? null : Number(value);
+}
+
+function readinessOf(value: string): ShipReadiness {
+  return SHIP_READINESS.find((readiness) => readiness === value) ?? "READY_NOW";
+}
+
 function knownCategory(value: string | null): WholesaleCategory | "" {
   return WHOLESALE_CATEGORIES.find((category) => category === value) ?? "";
 }
@@ -77,17 +88,36 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
     wholesale: current ? toMajorText(current.wholesaleMinor, currency) : "",
     rrp: current ? toMajorText(current.rrpMinor, currency) : "",
     commodityCode: current?.commodityCode ?? product.hsCode ?? "",
+    unitsAvailable: current ? String(current.unitsAvailable) : "",
+    minimumOrderUnits: current?.minimumOrderUnits ? String(current.minimumOrderUnits) : "",
+    shipReadiness: current?.shipReadiness ?? "READY_NOW",
   });
+  const offer = { unitsAvailable: wholeNumber(values.unitsAvailable) ?? -1, minimumOrderUnits: wholeNumber(values.minimumOrderUnits), shipReadiness: values.shipReadiness };
+  const priceUnchanged =
+    current !== null &&
+    current.status !== "REJECTED" &&
+    knownCategory(current.category) === values.category &&
+    toMinor(values.wholesale, currency) === current.wholesaleMinor &&
+    toMinor(values.rrp, currency) === current.rrpMinor &&
+    values.commodityCode.trim() === current.commodityCode;
   const save = useMutation({
     mutationFn: () =>
-      apiRequest<ProductCountryPriceView>(path(`/v1/vendor/wholesale/prices/${product.id}`), {
-        method: "PUT",
-        body: { category: values.category, wholesaleMinor: toMinor(values.wholesale, currency) ?? 0, rrpMinor: toMinor(values.rrp, currency) ?? 0, commodityCode: values.commodityCode.trim() },
-      }),
+      priceUnchanged
+        ? apiRequest<ProductCountryPriceView>(path(`/v1/vendor/wholesale/prices/${product.id}/offer`), { method: "PUT", body: offer })
+        : apiRequest<ProductCountryPriceView>(path(`/v1/vendor/wholesale/prices/${product.id}`), {
+            method: "PUT",
+            body: {
+              category: values.category,
+              wholesaleMinor: toMinor(values.wholesale, currency) ?? 0,
+              rrpMinor: toMinor(values.rrp, currency) ?? 0,
+              commodityCode: values.commodityCode.trim(),
+              ...offer,
+            },
+          }),
     onSuccess: () => {
       reset();
       void queryClient.invalidateQueries({ queryKey: pricesKey });
-      toast.success("Sent for review", product.name);
+      toast.success(priceUnchanged ? "Stock offer saved" : "Sent for review", product.name);
     },
     onError: capture,
   });
@@ -125,7 +155,8 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
       {readOnly ? (
         current ? (
           <p className="text-small">
-            Wholesale {formatMoney(current.wholesaleMinor, current.currency, locale)} · Retail {formatMoney(current.rrpMinor, current.currency, locale)} · {current.commodityCode}
+            Wholesale {formatMoney(current.wholesaleMinor, current.currency, locale)} · Retail {formatMoney(current.rrpMinor, current.currency, locale)} · {current.commodityCode} ·{" "}
+            {current.unitsAvailable} available, {SHIP_READINESS_LABELS[current.shipReadiness].toLowerCase()}
           </p>
         ) : null
       ) : (
@@ -165,10 +196,51 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
               )}
             </Field>
           </div>
+          <div className="flex flex-col gap-3 border-t border-line pt-5">
+            <Stamp as="h2">Stock you can offer</Stamp>
+            <p className="text-small text-ink-soft">Tell us how much you have, so we know what to order. You can change this any time without a new price review.</p>
+            <div className="grid gap-5 sm:grid-cols-3">
+              <Field label="Units available" hint="How many you can sell us now." error={errorFor("unitsAvailable")}>
+                {({ id, describedBy, invalid }) => (
+                  <Input
+                    id={id}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid}
+                    inputMode="numeric"
+                    value={values.unitsAvailable}
+                    onChange={(event) => set({ unitsAvailable: event.target.value.replace(/\D/g, "") })}
+                  />
+                )}
+              </Field>
+              <Field label="Minimum order" hint="Optional. Fewest units per order." error={errorFor("minimumOrderUnits")}>
+                {({ id, describedBy, invalid }) => (
+                  <Input
+                    id={id}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid}
+                    inputMode="numeric"
+                    value={values.minimumOrderUnits}
+                    onChange={(event) => set({ minimumOrderUnits: event.target.value.replace(/\D/g, "") })}
+                  />
+                )}
+              </Field>
+              <Field label="Ready to send" error={errorFor("shipReadiness")}>
+                {({ id, describedBy, invalid }) => (
+                  <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} value={values.shipReadiness} onChange={(event) => set({ shipReadiness: readinessOf(event.target.value) })}>
+                    {SHIP_READINESS.map((readiness) => (
+                      <option key={readiness} value={readiness}>
+                        {SHIP_READINESS_LABELS[readiness]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+          </div>
           <FormAlert message={formError} />
           <div>
-            <Button type="submit" variant="yellow" loading={save.isPending} disabled={blocked || values.category === ""}>
-              {current ? "Update and send for review" : "Send for review"}
+            <Button type="submit" variant="yellow" loading={save.isPending} disabled={blocked || values.category === "" || values.unitsAvailable === ""}>
+              {priceUnchanged ? "Save stock offer" : current ? "Update and send for review" : "Send for review"}
             </Button>
           </div>
         </form>
