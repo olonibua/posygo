@@ -69,8 +69,8 @@ export default async function MarketPage({ params }: Props) {
       <main id="main" className="mx-auto max-w-container px-4 sm:px-8">
         <PageIntro stamp={country.name} title={`Ecommerce ${word} in ${place}`}>
           <p>
-            Get your products closer to your customers in {place}. We count and photograph every box when it arrives, pack and photograph every order before it leaves, and deliver it with
-            tracking. You pay in {country.currency}, with no monthly subscription.
+            Get your products closer to your customers in {place}. We count and photograph every box when it arrives, pack and photograph every order before it leaves, and deliver it with tracking.
+            You pay in {country.currency}, with no monthly subscription.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/signup">Start selling in {place} →</ButtonLink>
