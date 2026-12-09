@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Paper, Stamp } from "@/components/ui/surfaces";
 import { useFormErrors } from "@/features/catalogue/form-errors";
 import { apiRequest } from "@/lib/api/client";
-import { formatMoney } from "@/lib/format";
+import { countOf, formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
 import { WHOLESALE_KEY } from "./wholesale-display";
@@ -128,8 +128,12 @@ export function NewPurchaseOrderPage() {
                 ))}
               </div>
               <p className="text-small">
-                {lines.length} products · {lines.reduce((total, line) => total + line.quantity, 0)} units ·{" "}
-                <b className="font-medium">{formatMoney(totalMinor, supplier.products[0]!.currency, LOCALE)}</b>
+                {countOf(lines.length, "product")} ·{" "}
+                {countOf(
+                  lines.reduce((total, line) => total + line.quantity, 0),
+                  "unit",
+                )}{" "}
+                · <b className="font-medium">{formatMoney(totalMinor, supplier.products[0]!.currency, LOCALE)}</b>
               </p>
             </Paper>
           ) : null}

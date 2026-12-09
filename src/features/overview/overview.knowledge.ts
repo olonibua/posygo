@@ -16,6 +16,6 @@ export const OVERVIEW_KNOWLEDGE = describePage({
     { href: "/inbound/new", label: "Send stock in" },
     { href: "/verification", label: "Verify your business" },
     { href: "/wallet", label: "Wallet" },
-    { href: "/settings/markets", label: "Where you store stock" },
+    { href: "/settings/markets", label: "Your countries" },
   ],
 });

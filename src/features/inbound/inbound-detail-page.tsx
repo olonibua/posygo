@@ -16,7 +16,7 @@ import { InboundFacts, InboundLinesTable, InboundStatusPill, MessageThread, Phot
 import { VENDOR_WALLET_KEY } from "@/features/finance/use-vendor-wallet";
 import { apiRequest } from "@/lib/api/client";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
-import { localeFor } from "@/lib/format";
+import { countOf, localeFor } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
 import { InboundChargesCard } from "./inbound-charges";
@@ -89,7 +89,7 @@ export function InboundDetailPage({ inboundId }: { inboundId: string }) {
       <PageHeader
         stamp={`Inbound · ${data.reference}`}
         title={data.status === "DRAFT" ? "Draft shipment" : "Shipment"}
-        lead={`${data.totalUnits} units in ${data.totalBoxes} boxes, going to ${data.warehouseName}.`}
+        lead={`${countOf(data.totalUnits, "unit")} in ${countOf(data.totalBoxes, "box", "boxes")}, going to ${data.warehouseName}.`}
         action={
           <StepHint {...SUBMIT_HINT} className="flex flex-wrap items-center gap-2.5" enabled={data.status === "DRAFT" && canManage}>
             <InboundStatusPill status={data.status} />
@@ -133,7 +133,7 @@ export function InboundDetailPage({ inboundId }: { inboundId: string }) {
           )}
         </div>
         <div className="flex flex-col gap-5">
-          <InboundChargesCard inbound={data} locale={locale} />
+          {data.purchaseOrder ? null : <InboundChargesCard inbound={data} locale={locale} />}
           <InboundFacts inbound={data} />
           <PhotoList photos={data.photos} lines={data.lines} onOpen={(fileId) => openPhoto.mutate(fileId)} />
         </div>

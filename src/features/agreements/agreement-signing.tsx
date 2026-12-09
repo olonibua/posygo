@@ -183,7 +183,9 @@ function Letterhead({ document, locale }: { document: LegalDocumentView; locale:
           <img src="/brand/flower-mark.svg" alt="" className="h-11 w-11" />
           <div>
             <b className="block font-sans text-[26px] font-semibold leading-none tracking-[-0.6px]">Posygo</b>
-            <span className="mt-1 block font-sans text-[10px] font-semibold uppercase tracking-[2.4px] text-ink-faint">Storage and fulfilment</span>
+            <span className="mt-1 block font-sans text-[10px] font-semibold uppercase tracking-[2.4px] text-ink-faint">
+              {document.kind === "SUPPLY_AGREEMENT" ? "Wholesale" : "Storage and fulfilment"}
+            </span>
           </div>
         </div>
         <dl className="text-right font-sans text-[11px] leading-[1.6] text-ink-soft">

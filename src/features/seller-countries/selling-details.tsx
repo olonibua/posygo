@@ -87,7 +87,7 @@ function SellingDetailsForm({ view, countryName, onClose }: { view: SellerRequir
 
   return (
     <div className="flex flex-col gap-4 border-t border-ink/10 pt-4">
-      <p className="text-small text-ink-soft">{countryName} asks us to check these before we store your stock.</p>
+      <p className="text-small text-ink-soft">{countryName} asks us to check these before we take in your stock.</p>
       {view.requirements.map((requirement) => {
         const answer = answerFor(requirement.key);
         return (

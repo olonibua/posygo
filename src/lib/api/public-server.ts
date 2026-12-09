@@ -11,7 +11,7 @@ function caching(options: PublicFetchOptions): RequestInit {
   return options.live ? { cache: "no-store" } : { next: { revalidate: REVALIDATE_SECONDS } };
 }
 
-export async function loadPublic<T>(path: string, options: PublicFetchOptions = {}): Promise<PublicResult<T>> {
+async function attempt<T>(path: string, options: PublicFetchOptions): Promise<PublicResult<T>> {
   try {
     const response = await fetch(`${API_URL}${path}`, { ...caching(options), signal: AbortSignal.timeout(3000) });
     if (response.status === 404) {
@@ -21,6 +21,11 @@ export async function loadPublic<T>(path: string, options: PublicFetchOptions = 
   } catch {
     return { kind: "unavailable" };
   }
+}
+
+export async function loadPublic<T>(path: string, options: PublicFetchOptions = {}): Promise<PublicResult<T>> {
+  const first = await attempt<T>(path, options);
+  return first.kind === "unavailable" ? attempt<T>(path, options) : first;
 }
 
 export async function fetchPublic<T>(path: string, options: PublicFetchOptions = {}): Promise<T | null> {

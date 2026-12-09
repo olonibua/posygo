@@ -4,7 +4,7 @@ import { describePage } from "@/features/assistant/knowledge/types";
 
 export const COUNTRIES_KNOWLEDGE = describePage<AddVendorCountryInput>({
   route: "/settings/markets",
-  title: "Where you store stock",
+  title: "Your countries",
   purpose:
     "See every country where you store stock and add more. Each country has its own stock, orders and wallet in its own currency. Orders are always sent from stock in the same country, to an address in that country.",
   steps: [

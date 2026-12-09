@@ -65,7 +65,7 @@ export function AdminPurchaseOrderPage({ orderId }: { orderId: string }) {
         lead={`${data.units} units for ${formatMoney(data.totalMinor, data.currency, LOCALE)} in ${data.countryCode}.`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
-            <PurchaseOrderStatusPill status={data.status} />
+            <PurchaseOrderStatusPill status={data.status} audience="admin" />
             {canManage && data.actions.includes("CANCEL") ? (
               <Button variant="ghost" disabled={act.isPending} onClick={() => setCancelling(true)}>
                 {PURCHASE_ORDER_ACTION_LABELS.CANCEL}

@@ -73,7 +73,7 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
   const queryClient = useQueryClient();
   const { capture, reset, errorFor, formError } = useFormErrors();
   const [values, setValues] = useState<PriceValues>({
-    category: knownCategory(product.category),
+    category: knownCategory(current?.category ?? product.category),
     wholesale: current ? toMajorText(current.wholesaleMinor, currency) : "",
     rrp: current ? toMajorText(current.rrpMinor, currency) : "",
     commodityCode: current?.commodityCode ?? product.hsCode ?? "",

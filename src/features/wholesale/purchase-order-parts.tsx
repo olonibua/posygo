@@ -5,13 +5,14 @@ import { type Column, DataTable } from "@/components/ui/data-table";
 import { Paper, Stamp } from "@/components/ui/surfaces";
 import { formatDate, formatMoney } from "@/lib/format";
 
-import { PURCHASE_ORDER_STATUS_DISPLAY } from "./wholesale-display";
+import { ADMIN_PURCHASE_ORDER_STATUS_LABELS, PURCHASE_ORDER_STATUS_DISPLAY } from "./wholesale-display";
 
 type Line = PurchaseOrderDetailView["lines"][number];
 
-export function PurchaseOrderStatusPill({ status }: { status: PurchaseOrderStatus }) {
+export function PurchaseOrderStatusPill({ status, audience = "seller" }: { status: PurchaseOrderStatus; audience?: "seller" | "admin" }) {
   const display = PURCHASE_ORDER_STATUS_DISPLAY[status];
-  return <StatusPill tone={display.tone}>{display.label}</StatusPill>;
+  const label = audience === "admin" ? ADMIN_PURCHASE_ORDER_STATUS_LABELS[status] : display.label;
+  return <StatusPill tone={display.tone}>{label}</StatusPill>;
 }
 
 export function PurchaseOrderLinesTable({ order, locale }: { order: PurchaseOrderDetailView; locale: string }) {

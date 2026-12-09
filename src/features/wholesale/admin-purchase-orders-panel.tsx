@@ -17,7 +17,7 @@ const LOCALE = "en-GB";
 const COLUMNS: readonly Column<PurchaseOrderSummaryView>[] = [
   { key: "reference", header: "Reference", render: (row) => <span className="font-mono text-[15px] font-medium">{row.reference}</span> },
   { key: "seller", header: "Seller", render: (row) => row.vendorName },
-  { key: "status", header: "Status", render: (row) => <PurchaseOrderStatusPill status={row.status} /> },
+  { key: "status", header: "Status", render: (row) => <PurchaseOrderStatusPill status={row.status} audience="admin" /> },
   { key: "created", header: "Created", render: (row) => <span className="text-ink-soft">{formatDate(row.createdAt, LOCALE)}</span> },
   { key: "units", header: "Units", align: "right", render: (row) => <span className="tabular-nums">{row.units}</span> },
   { key: "total", header: "Total", align: "right", render: (row) => <span className="tabular-nums">{formatMoney(row.totalMinor, row.currency, LOCALE)}</span> },

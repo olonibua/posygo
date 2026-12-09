@@ -1,6 +1,6 @@
 "use client";
 
-import type { ProductCountryPriceView, ProductPriceStatus } from "@/shared";
+import type { ProductCountryPriceView, ProductPriceStatus, TaxRules } from "@/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -11,6 +11,7 @@ import { Field, FormAlert, Textarea } from "@/components/ui/form-controls";
 import { EmptyState, FilterTabs } from "@/components/ui/navigation-controls";
 import { Paper, Stamp } from "@/components/ui/surfaces";
 import { errorMessage } from "@/features/catalogue/form-errors";
+import { useAdminCountries } from "@/features/countries/admin-countries";
 import { MoneyField } from "@/features/finance/money-field";
 import { toMajorText, toMinor } from "@/features/finance/money-input";
 import { apiRequest } from "@/lib/api/client";
@@ -98,8 +99,12 @@ function PriceDecision({ price, onDone }: { price: ProductCountryPriceView; onDo
       onDone();
     },
   });
+  const countries = useAdminCountries();
+  const tax = countries.data?.find((country) => country.code === price.countryCode)?.config.tax;
   const sellingMinor = toMinor(selling, price.currency);
-  const margin = sellingMinor === null ? null : sellingMinor - price.wholesaleMinor;
+  const margin = sellingMinor === null || !tax ? null : netOfTax(sellingMinor, tax) - price.wholesaleMinor;
+  const marginText =
+    sellingMinor === null ? "Enter a price" : margin === null ? "Working out the margin…" : `Gross margin ${formatMoney(margin, price.currency, LOCALE)} per unit after tax, before postage and fees`;
 
   return (
     <Paper className="flex max-w-[720px] flex-col gap-5 px-6 py-5">
@@ -108,9 +113,7 @@ function PriceDecision({ price, onDone }: { price: ProductCountryPriceView; onDo
       </Stamp>
       <div className="grid gap-5 sm:grid-cols-2">
         <MoneyField label="Selling price, incl. VAT" hint="What customers pay." currency={price.currency} value={selling} onChange={setSelling} />
-        <p className="self-end pb-3 text-small text-ink-soft">
-          {margin === null ? "Enter a price" : `Gross margin ${formatMoney(margin, price.currency, LOCALE)} per unit before VAT, postage and fees`}
-        </p>
+        <p className="self-end pb-3 text-small text-ink-soft">{marginText}</p>
       </div>
       <Field label="Or send it back with a reason" hint="At least 10 characters. The seller sees this.">
         {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} value={reason} maxLength={1000} onChange={(event) => setReason(event.target.value)} className="min-h-[70px]" />}
@@ -134,4 +137,11 @@ function PriceDecision({ price, onDone }: { price: ProductCountryPriceView; onDo
       </div>
     </Paper>
   );
+}
+
+function netOfTax(grossMinor: number, tax: TaxRules): number {
+  if (!tax.pricesIncludeTax || tax.model === "SALES_TAX" || tax.model === "NONE") {
+    return grossMinor;
+  }
+  return Math.round((grossMinor * 10_000) / (10_000 + tax.standardRateBps));
 }

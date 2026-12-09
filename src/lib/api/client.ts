@@ -127,7 +127,33 @@ async function attemptRefresh(retried = false): Promise<AuthenticatedResult | nu
   }
 }
 
+const READ_RETRY_DELAY_MS = 700;
+
+function retryable(method: string, error: ApiError): boolean {
+  return method === "GET" && (error.status === 0 || error.status >= 500);
+}
+
 async function send<T>(path: string, options: RequestOptions, withToken: boolean): Promise<T> {
+  const method = options.method ?? "GET";
+  try {
+    return await sendOnce<T>(path, options, withToken);
+  } catch (error) {
+    if (!(error instanceof ApiError) || !retryable(method, error)) {
+      throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, READ_RETRY_DELAY_MS));
+    try {
+      return await sendOnce<T>(path, options, withToken);
+    } catch (retryError) {
+      if (retryError instanceof ApiError) {
+        announce(method, path, retryError, options.quiet);
+      }
+      throw retryError;
+    }
+  }
+}
+
+async function sendOnce<T>(path: string, options: RequestOptions, withToken: boolean): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -136,6 +162,11 @@ async function send<T>(path: string, options: RequestOptions, withToken: boolean
     headers.Authorization = `Bearer ${accessToken}`;
   }
   const method = options.method ?? "GET";
+  const announceNow = (error: ApiError) => {
+    if (!retryable(method, error)) {
+      announce(method, path, error, options.quiet);
+    }
+  };
   const response = await fetch(`${API_URL}${path}`, {
     method,
     headers,
@@ -144,7 +175,7 @@ async function send<T>(path: string, options: RequestOptions, withToken: boolean
     cache: "no-store",
   }).catch(() => {
     const error = new ApiError(0, NETWORK_ERROR, `We couldn't reach ${BRAND.name}. Check your connection and try again.`);
-    announce(method, path, error, options.quiet);
+    announceNow(error);
     throw error;
   });
   if (response.status === 204) {
@@ -157,7 +188,7 @@ async function send<T>(path: string, options: RequestOptions, withToken: boolean
   if (!response.ok) {
     const body = (payload ?? {}) as Partial<ApiErrorBody>;
     const error = new ApiError(response.status, body.code ?? "internal_error", body.message ?? "Something went wrong.", body.fieldErrors, body.correlationId ?? null);
-    announce(method, path, error, options.quiet);
+    announceNow(error);
     throw error;
   }
   return payload as T;

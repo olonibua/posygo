@@ -27,7 +27,7 @@ export function CountriesPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <PageHeader stamp="Countries" title="Where you store stock" lead="Each country has its own stock, orders and wallet. Orders are sent from stock in the same country." />
+      <PageHeader stamp="Countries" title="Your countries" lead="Each country has its own stock, orders and money. Orders are sent from stock in the same country." />
       {canAdd ? <AddCountry added={countries} /> : null}
       {loading ? (
         <SkeletonLines lines={3} />
