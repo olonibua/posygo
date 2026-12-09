@@ -11,7 +11,7 @@ export function wholesaleTitle(country: PublicCountry): string {
 
 export function wholesaleDescription(country: PublicCountry): string {
   const place = countryPhrase(country);
-  return `Sell your brand to customers in ${place}. We buy your stock at the wholesale price you agree, sell it in ${country.currency} and deliver every order in days. You're paid every month for what sells.`;
+  return `Sell your brand to customers in ${place}. We buy your stock at the wholesale price you agree, sell it in ${country.currency} and deliver every order locally. You're paid every month for what sells.`;
 }
 
 export function wholesaleSteps(country: PublicCountry): HowItWorksStep[] {
@@ -21,7 +21,7 @@ export function wholesaleSteps(country: PublicCountry): HowItWorksStep[] {
     { title: "Send your stock.", body: `Ship the order to our hub in ${place}. Every box is counted and photographed when it arrives.`, tone: "lime", tilt: "right" },
     {
       title: "We sell it.",
-      body: `Your products are on your Posygo store and your own website, priced in ${country.currency}. We take payment, pack each order and deliver it in days.`,
+      body: `Your products are on your Posygo store and your own website, priced in ${country.currency}. We take payment, pack each order and deliver it with tracking.`,
       tone: "sky",
       tilt: "slight",
     },

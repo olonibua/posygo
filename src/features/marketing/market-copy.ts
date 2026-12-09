@@ -13,7 +13,7 @@ export function marketDescription(market: Market): string {
   const word = fulfilmentWord(market.country.code);
   const name = countryPhrase(market.country);
   const packing = market.prices ? ` Packing from ${money(market, market.prices.schedule.fulfilment.baseMinor)}.` : "";
-  return `Ecommerce ${word} in ${name}: we store your stock close to your customers, pack every order and deliver it in days, tracked. No subscription.${packing}`;
+  return `Ecommerce ${word} in ${name}: we store your stock close to your customers, pack every order and deliver it locally, tracked. No subscription.${packing}`;
 }
 
 function money(market: Market, minor: number): string {
@@ -56,7 +56,7 @@ export function marketFaq(market: Market): FaqItem[] {
     },
     {
       question: `Do I need a company in ${name} to use ${word} there?`,
-      answer: `No. You sign up as a seller, send your stock to the address we give you and pay in ${market.country.currency}. Orders are packed in ${name} and delivered in days.`,
+      answer: `No. You sign up as a seller, send your stock to the address we give you and pay in ${market.country.currency}. Orders are packed and delivered in ${name}.`,
     },
     {
       question: `How do I start ${word} in ${name}?`,

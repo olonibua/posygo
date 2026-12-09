@@ -53,7 +53,7 @@ export const PARTNERS_KNOWLEDGE = describePage<PartnerApplicationInput & Referee
 export const HOME_KNOWLEDGE = describePage({
   route: "/",
   title: "Posygo",
-  purpose: "An overview of how sellers get their products closer to their customers: we store their stock in the country they sell to, then pack and deliver every order in days.",
+  purpose: "An overview of how sellers get their products closer to their customers: we store their stock in the country they sell to, then pack and deliver every order from close by.",
   steps: ["Read how it works.", "See which countries we deliver in.", "Create an account when you're ready to send stock."],
   fields: {},
   related: [
@@ -80,7 +80,7 @@ export const HOW_IT_WORKS_KNOWLEDGE = describePage({
   route: "/how-it-works",
   title: "How it works",
   purpose: "How selling abroad works here: choose a country, send us your stock, sell as usual, and each order is packed, photographed and delivered with tracking.",
-  steps: ["Choose the countries you sell to.", "Send us your stock.", "Sell as usual.", "Customers get their orders in days."],
+  steps: ["Choose the countries you sell to.", "Send us your stock.", "Sell as usual.", "Customers get their orders from close by."],
   fields: {},
   related: [
     { href: "/pricing", label: "Prices" },

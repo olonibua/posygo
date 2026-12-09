@@ -11,7 +11,7 @@ export const GUIDES: readonly Guide[] = [
   {
     slug: "sell-abroad-without-a-warehouse",
     title: "How to sell in another country without your own warehouse",
-    description: "A plain guide to faster delivery abroad: keep your stock closer to your customers so every order reaches them in days instead of weeks.",
+    description: "A plain guide to faster delivery abroad: keep your stock closer to your customers so every order reaches them from inside their own country.",
     updated: "2026-10-27",
     sections: [
       {
@@ -126,7 +126,7 @@ export const GUIDES: readonly Guide[] = [
         heading: "What a fulfilment partner does for an African brand",
         paragraphs: [
           "A fulfilment partner keeps your stock in the country where your customers are. You send your products in one bulk shipment, they count and store them, and when a customer orders they pick, pack and deliver that order locally, with tracking.",
-          "For a brand selling from Africa, this replaces sending every order across the world on its own. Customers get their order in days instead of weeks, and you pay one bulk shipping cost instead of international postage on every parcel.",
+          "For a brand selling from Africa, this replaces sending every order across the world on its own. Customers get their order from inside their own country, and you pay one bulk shipping cost instead of international postage on every parcel.",
         ],
       },
       {

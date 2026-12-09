@@ -31,7 +31,7 @@ export function embedScript(apiUrl: string, siteUrl: string): string {
     var button = document.createElement("a");
     button.style.cssText = "display:inline-block;padding:12px 18px;border-radius:999px;background:#111;color:#fff;text-decoration:none;font-weight:600;text-align:center;";
     if (product && product.inStock) {
-      note.textContent = "In stock in " + store.market + " · " + money(product.priceMinor, store.currency, store.locale) + " · delivered in days";
+      note.textContent = "In stock in " + store.market + " · " + money(product.priceMinor, store.currency, store.locale) + " · delivered from close by";
       button.textContent = "Buy for delivery in " + store.market;
       button.href = checkoutUrl(store, product);
       box.appendChild(note);

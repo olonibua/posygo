@@ -25,7 +25,7 @@ export function africanBrandsTitle(country: Pick<PublicCountry, "code" | "name">
 
 export function africanBrandsDescription(country: Pick<PublicCountry, "name">): string {
   const place = countryPhrase(country);
-  return `Selling from ${AFRICAN_SELLER_COUNTRIES} or anywhere in Africa to customers in ${place}? Send your stock in bulk, we store it in ${place}, then pack and deliver each order locally in days, tracked. No subscription.`;
+  return `Selling from ${AFRICAN_SELLER_COUNTRIES} or anywhere in Africa to customers in ${place}? Send your stock in bulk, we store it in ${place}, then pack and deliver each order locally, tracked. No subscription.`;
 }
 
 export function africanBrandsSteps(country: Pick<PublicCountry, "name" | "currency">): SellerStep[] {
@@ -38,14 +38,14 @@ export function africanBrandsSteps(country: Pick<PublicCountry, "name" | "curren
     },
     { title: "We count and photograph it", body: "When your boxes arrive, every unit is counted and photographed, then shows in your stock, ready to sell." },
     { title: "Orders come straight to us", body: "Connect your Shopify or WooCommerce shop so paid orders arrive automatically, connect your own website, or create orders in your dashboard." },
-    { title: "Delivered locally in days", body: `Each order is packed and handed to a local carrier in ${place}, with tracking. Your customer gets a local parcel with nothing to pay at the door.` },
+    { title: "Delivered locally", body: `Each order is packed and handed to a local carrier in ${place}, with tracking. Your customer gets a local parcel with nothing to pay at the door.` },
   ];
 }
 
 export function africanBrandsComparison(country: Pick<PublicCountry, "name">): { from: string[]; local: string[] } {
   return {
     from: ["A week or more in transit for every order", "An international courier fee on every parcel", "Customers may be asked to pay import charges at the door"],
-    local: [`Delivered in days by a carrier in ${countryPhrase(country)}`, "Local postage on every parcel", "Nothing for your customer to pay at the door"],
+    local: [`Delivered by a carrier in ${countryPhrase(country)}`, "Local postage on every parcel", "Nothing for your customer to pay at the door"],
   };
 }
 

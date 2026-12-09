@@ -19,7 +19,7 @@ export interface SitePage {
 
 const CORE_PAGES: readonly SitePage[] = [
   { path: "/", title: "Posygo", summary: "Ecommerce fulfilment that gets your products closer to your customers.", priority: 1 },
-  { path: "/how-it-works", title: "How it works", summary: "How your stock gets closer to your customers and every order reaches them in days.", priority: 0.9 },
+  { path: "/how-it-works", title: "How it works", summary: "How your stock gets closer to your customers and every order reaches them from close by.", priority: 0.9 },
   { path: "/pricing", title: "Pricing", summary: "Current prices per box, per order and for shipping in each country.", priority: 0.9 },
   { path: "/fulfilment", title: "Where we deliver", summary: "The countries where we store your stock and deliver your orders.", priority: 0.9 },
   { path: "/signup", title: "Sign up", summary: "Create a seller account.", priority: 0.8 },
@@ -32,7 +32,7 @@ const CORE_PAGES: readonly SitePage[] = [
   { path: "/legal/privacy", title: "Privacy policy", summary: "Privacy policy.", priority: 0.2 },
 ];
 
-const MARKETPLACE: SitePage = { path: "/marketplace", title: "Marketplace", summary: "Products from independent sellers, delivered in days.", priority: 0.7 };
+const MARKETPLACE: SitePage = { path: "/marketplace", title: "Marketplace", summary: "Products from independent sellers, delivered from close by.", priority: 0.7 };
 
 export async function sitePages(): Promise<SitePage[]> {
   const [countries, stores] = await Promise.all([fetchPublic<PublicCountry[]>("/v1/countries"), FEATURES.marketplace ? fetchPublic<PublicStoreListing[]>("/v1/public/stores") : null]);

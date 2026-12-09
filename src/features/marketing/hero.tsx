@@ -31,7 +31,7 @@ export function Hero() {
           Get your products closer to your customers
         </h1>
         <p className="[--i:2] motion-rise my-7 max-w-[600px] text-[20px] leading-[30px] text-ink-soft">
-          We store your stock in the country you sell to, then pack and deliver every order fast, so your customers get them in days, not weeks.
+          We store your stock in the country you sell to, then pack and deliver every order fast, so your customers get them from close by, not from across the world.
         </p>
         <div className="[--i:3] motion-rise flex flex-wrap items-center gap-3">
           <ButtonLink href="/signup" variant="yellow" size="lg">

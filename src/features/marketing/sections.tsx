@@ -18,7 +18,7 @@ export interface TrustPoint {
 }
 
 const TRUST_POINTS: readonly TrustPoint[] = [
-  { title: "Delivered in days", body: "Orders go out from the country your customer is in.", tone: "sky" },
+  { title: "Delivered locally", body: "Orders go out from the country your customer is in.", tone: "sky" },
   { title: "Real-time tracking", body: "Every box, unit and parcel is logged as it moves.", tone: "lime" },
   { title: "Photo proof on every order", body: "A photo of each sealed parcel before it's sent.", tone: "yellow" },
   { title: "Claims credited fast", body: "Lost or damaged stock is credited to your wallet.", tone: "pink" },
@@ -37,7 +37,7 @@ const STEPS: readonly HowItWorksStep[] = [
   { title: "Choose your countries.", body: "Pick the countries your customers are in. We store your stock there, close to them.", tone: "yellow", tilt: "left" },
   { title: "Send your stock.", body: "Declare the shipment and send it in. Every box is counted and photographed when it arrives.", tone: "lime", tilt: "right" },
   { title: "Sell as usual.", body: "Orders come in from your shop or a spreadsheet. We pick, pack and photograph each parcel.", tone: "sky", tilt: "slight" },
-  { title: "Customers get it in days.", body: "Parcels go out with tracking from inside their country, so delivery is quick and you can see every step.", tone: "pink", tilt: "left" },
+  { title: "Customers get it from close by.", body: "Parcels go out with tracking from inside their country, so delivery is quick and you can see every step.", tone: "pink", tilt: "left" },
 ];
 
 const SAFEGUARDS: ReadonlyArray<{ label: string; tone: Tone }> = [
@@ -117,7 +117,7 @@ export function CountriesBand({ hubs }: { hubs: readonly HubView[] }) {
       <div className="relative grid gap-10 overflow-hidden rounded-band bg-blue px-6 py-12 text-white md:grid-cols-[1fr_1.1fr] md:px-16 md:py-[70px]">
         <div>
           <span className="text-stamp uppercase text-white/80">Countries</span>
-          <h2 className="mt-3.5 text-[44px] font-medium leading-[46px] tracking-[-1.8px] text-white md:text-[58px] md:leading-[58px]">Where your customers can get orders in days</h2>
+          <h2 className="mt-3.5 text-[44px] font-medium leading-[46px] tracking-[-1.8px] text-white md:text-[58px] md:leading-[58px]">Where your customers can get orders from close by</h2>
           <p className="mt-5 max-w-[420px] text-lead text-white/90">Store your stock in any of these countries. More are on the way.</p>
         </div>
         <div className="flex flex-col gap-[22px]">
