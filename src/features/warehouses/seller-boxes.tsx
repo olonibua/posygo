@@ -13,6 +13,7 @@ import { PhotoCollector } from "@/features/receiving/photo-collector";
 import { BoxCheckSummary } from "@/features/stock/box-check-summary";
 import { STORAGE_TIER_LABELS } from "@/features/stock/display";
 import { apiRequest } from "@/lib/api/client";
+import { BRAND } from "@/lib/brand";
 import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
@@ -40,7 +41,8 @@ export function SellerBoxes({ warehouseId, canRepack }: { warehouseId: string; c
         Boxes by seller
       </h2>
       <p className="max-w-[720px] text-small text-ink-soft">
-        Sellers pay for every box each month. When their stock has gone down, repack it into fewer or smaller boxes and take a photo. Empty boxes stop being charged on their own.
+        Every box is charged each month, to the seller or, for stock {BRAND.name} has bought, to {BRAND.name}. When stock has gone down, repack it into fewer or smaller boxes and take a photo. Empty
+        boxes stop being charged on their own.
       </p>
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         {data.vendors.map((vendor) => (
@@ -50,7 +52,7 @@ export function SellerBoxes({ warehouseId, canRepack }: { warehouseId: string; c
                 <Stamp>{vendor.businessName}</Stamp>
                 <p className="mt-2 text-small">{summary(vendor)}</p>
                 <p className="text-meta text-ink-faint">
-                  {vendor.unitsStored} of {vendor.unitsAtArrival} units left · {formatMoney(vendor.monthlyMinor, data.currency, LOCALE)} a month
+                  {vendor.unitsStored} of {vendor.unitsAtArrival} units left · {monthlyLine(vendor, data.currency)}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -139,12 +141,18 @@ function RepackForm({ warehouseId, vendor, currency, monthly, queryKey, onDone }
         </p>
       ) : null}
       <PhotoCollector label="Photo of the repacked boxes" hint="Show the boxes and their contents." max={5} error={fieldError(repack.error, "photoFileIds")} onChange={setPhotos} />
-      <Field label="Note (optional)">
-        {({ id }) => <Textarea id={id} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} className="min-h-[70px]" />}
-      </Field>
+      <Field label="Note (optional)">{({ id }) => <Textarea id={id} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} className="min-h-[70px]" />}</Field>
       <Button type="submit" variant="yellow" loading={repack.isPending} disabled={photos.length === 0}>
         Save repack
       </Button>
     </form>
   );
+}
+
+function monthlyLine(vendor: RepackCandidateView, currency: string): string {
+  const parts = [
+    vendor.monthlyMinor > 0 ? `${formatMoney(vendor.monthlyMinor, currency, LOCALE)} a month` : null,
+    vendor.posygoMonthlyMinor > 0 ? `${formatMoney(vendor.posygoMonthlyMinor, currency, LOCALE)} a month paid by ${BRAND.name}` : null,
+  ].filter((part): part is string => part !== null);
+  return parts.length > 0 ? parts.join(" · ") : "No storage charge";
 }
