@@ -85,7 +85,11 @@ export function FulfilmentPage({ orderId }: { orderId: string }) {
       {pending === "CANCEL" ? (
         <CancelForm
           title="Cancel this order?"
-          explanation="Stock goes back on the shelf, every charge is returned to the vendor's wallet, and a bought label is voided with the carrier."
+          explanation={
+            data.source === "STOREFRONT"
+              ? "Stock goes back on the shelf, the shopper is refunded in full, and a bought label is voided with the carrier."
+              : "Stock goes back on the shelf, every charge is returned to the vendor's wallet, and a bought label is voided with the carrier."
+          }
           noteRequired
           busy={busy}
           onCancel={() => setPending(null)}

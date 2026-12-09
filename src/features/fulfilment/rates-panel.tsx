@@ -27,6 +27,8 @@ export function RatesPanel({ order, locale, busy, onFetch, onSelect }: RatesPane
   const selected = chosen ?? order.rates.find((rate) => rate.selected)?.id ?? (canSelect ? (order.rates.find((rate) => rate.preferred)?.id ?? null) : null);
   const wanted = DELIVERY_PREFERENCE_LABELS[order.deliveryPreference];
   const missingChoice = Boolean(order.preferredService) && order.rates.length > 0 && !order.rates.some((rate) => serviceKey(rate.carrier, rate.service) === order.preferredService);
+  const shopperPaid = order.source === "STOREFRONT";
+  const chooser = shopperPaid ? "shopper" : "seller";
   return (
     <Paper className="px-6 py-6">
       <div className="flex items-center justify-between gap-3">
@@ -40,15 +42,15 @@ export function RatesPanel({ order, locale, busy, onFetch, onSelect }: RatesPane
       <p className="mt-2 text-small">
         {missingChoice ? (
           <>
-            The seller chose <b className="font-semibold">{order.preferredService}</b>, but it isn&apos;t offered for this parcel. The {wanted.label.toLowerCase()} option is picked instead.
+            The {chooser} chose <b className="font-semibold">{order.preferredService}</b>, but it isn&apos;t offered for this parcel. The {wanted.label.toLowerCase()} option is picked instead.
           </>
         ) : order.preferredService ? (
           <>
-            The seller chose <b className="font-semibold">{order.preferredService}</b>.
+            The {chooser} chose <b className="font-semibold">{order.preferredService}</b>.
           </>
         ) : (
           <>
-            The seller wants <b className="font-semibold">{wanted.label.toLowerCase()}</b> delivery.
+            The {chooser} wants <b className="font-semibold">{wanted.label.toLowerCase()}</b> delivery.
           </>
         )}
       </p>
@@ -82,7 +84,7 @@ export function RatesPanel({ order, locale, busy, onFetch, onSelect }: RatesPane
                 <DeliveryTime estimatedDays={rate.estimatedDays} service={rate.service} />
                 {rate.tags.length > 0 || rate.preferred ? (
                   <span className="mt-1.5 flex flex-wrap gap-1.5">
-                    {rate.preferred ? <StatusPill tone="orange">{missingChoice ? "Picked for you" : "Seller's choice"}</StatusPill> : null}
+                    {rate.preferred ? <StatusPill tone="orange">{missingChoice ? "Picked for you" : `${capitalise(chooser)}'s choice`}</StatusPill> : null}
                     {rate.tags.map((tag) => (
                       <StatusPill key={tag} tone={TAG_TONES[tag]}>
                         {DELIVERY_PREFERENCE_LABELS[tag].label}
@@ -98,7 +100,7 @@ export function RatesPanel({ order, locale, busy, onFetch, onSelect }: RatesPane
       )}
       {canSelect && order.rates.length > 0 ? (
         <Button variant="yellow" className="mt-4 w-full" loading={busy && Boolean(chosen)} disabled={!selected} onClick={() => selected && onSelect(selected)}>
-          {order.charges ? "Charge the seller and buy the label" : "Buy the label"}
+          {order.charges && !shopperPaid ? "Charge the seller and buy the label" : "Buy the label"}
         </Button>
       ) : null}
     </Paper>
@@ -108,4 +110,8 @@ export function RatesPanel({ order, locale, busy, onFetch, onSelect }: RatesPane
 function DeliveryTime({ estimatedDays, service }: { estimatedDays: number | null; service: string }) {
   const label = deliveryTimeLabel(estimatedDays, service);
   return label ? <span className="text-meta text-ink-soft">{label}</span> : null;
+}
+
+function capitalise(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
 }

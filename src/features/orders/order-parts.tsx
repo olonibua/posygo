@@ -59,12 +59,19 @@ export function ChargesCard({ order, locale }: { order: OrderDetailView; locale:
   const money = (minor: number) => formatMoney(minor, charges.currency, locale);
   const rows: Array<[string, string]> = [
     ["Fulfilment", money(charges.fulfilmentFeeMinor)],
-    ["Shipping", charges.shippingChargeMinor === null ? "Charged when the label is bought" : money(charges.shippingChargeMinor)],
+    ["Shipping", shippingCharge(order, money)],
   ];
   if (charges.refundedMinor > 0) {
     rows.push(["Returned to wallet", `−${money(charges.refundedMinor)}`]);
   }
   return <Facts title="Charges" rows={rows} />;
+}
+
+function shippingCharge(order: OrderDetailView, money: (minor: number) => string): string {
+  if (order.source === "STOREFRONT") {
+    return "Paid by the shopper";
+  }
+  return order.charges?.shippingChargeMinor == null ? "Charged when the label is bought" : money(order.charges.shippingChargeMinor);
 }
 
 export function ParcelCard({ order, locale }: { order: OrderDetailView; locale: string }) {
