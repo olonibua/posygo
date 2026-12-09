@@ -1,7 +1,6 @@
 "use client";
 
-import { HowItWorksVideo } from "@/features/guide/how-it-works-video";
-import { useIsWholesale, WholesaleBrandVideo } from "@/features/guide/wholesale-videos";
+import { VendorGuideVideos } from "@/features/guide/vendor-guide-videos";
 import { hasPermission, type InboundSummaryView, OPEN_INBOUND_STATUSES, type VendorCountryFiguresView, type VendorCountryView } from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -44,7 +43,6 @@ export function VendorOverview() {
   const figures = useQuery({ queryKey: [...VENDOR_COUNTRIES_KEY, "figures"], queryFn: () => apiRequest<VendorCountryFiguresView[]>("/v1/vendor/countries/figures") });
   const awaiting = useAwaitingShipments(hasPermission(user.role, "vendor.stock.read") && !allCountries);
   const current = figures.data?.find((entry) => entry.code === country?.code);
-  const wholesale = useIsWholesale(allCountries ? null : country?.code);
   const lead = allCountries
     ? "Each country has its own stock, orders and wallet. Choose one to see more."
     : country
@@ -84,11 +82,7 @@ export function VendorOverview() {
 
       <NextStepCard vendorActive={user.vendorStatus === "ACTIVE"} />
 
-      {wholesale && country ? (
-        <WholesaleBrandVideo countryName={country.name} />
-      ) : (
-        <HowItWorksVideo title="Rewatch any step" body="Adding products, sending stock in, creating and tracking orders, and your wallet, in about two minutes." />
-      )}
+      <VendorGuideVideos title="Rewatch any step" body="Adding products, sending stock in, creating and tracking orders, and your wallet, in about two minutes." />
 
       <section aria-labelledby="countries-heading" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">

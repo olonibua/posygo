@@ -8,7 +8,7 @@ import { StatusPill } from "@/components/ui/chip";
 import { PageHeader } from "@/components/ui/page-header";
 import { NotebookNote, Paper, Stamp, Sticker } from "@/components/ui/surfaces";
 import { PageSkeleton } from "@/components/ui/skeleton";
-import { HowItWorksVideo } from "@/features/guide/how-it-works-video";
+import { VendorGuideVideos } from "@/features/guide/vendor-guide-videos";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { formatDate } from "@/lib/format";
 
@@ -58,7 +58,7 @@ export function VerificationPage() {
         action={view ? <StatusPill tone={VERIFICATION_STATUS_DISPLAY[view.status].tone}>{VERIFICATION_STATUS_DISPLAY[view.status].label}</StatusPill> : null}
       />
       {user.vendorStatus === "ACTIVE" ? null : (
-        <HowItWorksVideo
+        <VendorGuideVideos
           title="Watch this first"
           body="See how you'll use Posygo once you're verified: adding products, sending stock to a hub, and creating and tracking orders. You can rewatch it any time from your dashboard."
         />
