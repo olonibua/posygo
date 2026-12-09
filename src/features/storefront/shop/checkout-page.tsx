@@ -142,13 +142,18 @@ function CheckoutForm({ store, market }: { store: PublicStoreView; market: strin
             {quote.data ? "Update delivery and total" : "See delivery and total"}
           </Button>
         )}
-        <p className="text-meta font-normal text-ink-faint">
-          You pay on a secure card page. {store.returnsAllowed ? `Changed your mind? You can ask for a return for ${store.returnWindowDays} days after it's sent.` : "This store doesn't take returns."}
-        </p>
+        <p className="text-meta font-normal text-ink-faint">You pay on a secure card page. {returnsNote(store)}</p>
         <SellerLine seller={store.seller} countryCode={store.countryCode} />
       </Paper>
     </form>
   );
+}
+
+function returnsNote(store: Pick<PublicStoreView, "returnsAllowed" | "returnWindowDays" | "seller">): string {
+  if (store.seller.kind === "POSYGO") {
+    return "Changed your mind? You can return it within the period shown on each product, counted from the day it arrives.";
+  }
+  return store.returnsAllowed ? `Changed your mind? You can ask for a return for ${store.returnWindowDays} days after it's sent.` : "This store doesn't take returns.";
 }
 
 export function CheckoutPage({ slug }: { slug: string }) {

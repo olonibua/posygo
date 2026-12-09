@@ -49,7 +49,7 @@ export const PURCHASE_ORDER_KNOWLEDGE = describePage<PurchaseOrderActionInput>({
     "Check every product, unit count and price.",
     "Accept the order if you can send all of it, or decline it and tell us why.",
     "Once accepted, choose Send this stock to declare the shipment. The products and units are filled in for you.",
-    "We own the stock once the hub has counted it, and we pay you each month for the units that sell.",
+    "We own the stock once the hub has counted it, and we pay you each month for the units that sold and whose return period has ended.",
   ],
   fields: {
     action: { labels: [], meaning: "Accept agrees to supply the stock at the prices shown. Decline tells us you can't supply it." },

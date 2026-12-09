@@ -67,8 +67,8 @@ export function PurchaseOrdersPage() {
             <NotebookNote tone="yellow" tilt="none">
               <Stamp className="text-cocoa">How payment works</Stamp>
               <p className="mt-2 text-small">
-                We pay for each unit in the month after it sells, around day {programme.data.settings.payoutDayOfMonth}. Within {programme.data.settings.settlementDays} days of a delivery arriving, we
-                pay for anything still unsold or send it back to you at our cost.
+                We pay each month, around day {programme.data.settings.payoutDayOfMonth}, for the units whose return period ended the month before. Within {programme.data.settings.settlementDays} days
+                of a delivery arriving, we pay for anything still unsold or send it back to you at our cost.
               </p>
             </NotebookNote>
           </div>

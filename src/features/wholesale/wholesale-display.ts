@@ -1,4 +1,4 @@
-import type { ProductCountryPriceView, ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus, ShipReadiness } from "@/shared";
+import type { ProductCountryPriceView, ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus, ReturnWindowDays, ShipReadiness } from "@/shared";
 
 import type { Tone } from "@/components/ui/tone";
 
@@ -36,3 +36,9 @@ export function describeOffer(offer: Pick<ProductCountryPriceView, "unitsAvailab
 }
 
 export const SHIP_READINESS_LABELS: Record<ShipReadiness, string> = { READY_NOW: "Ready now", WITHIN_A_WEEK: "Within a week", WITHIN_A_MONTH: "Within a month", OVER_A_MONTH: "More than a month" };
+
+export const RETURN_WINDOW_LABELS: Record<ReturnWindowDays, string> = { 14: "14 days (the minimum)", 30: "30 days", 60: "60 days" };
+
+export function describeReturns(terms: Pick<ProductCountryPriceView, "returnWindowDays" | "hygieneSealed">): string {
+  return `${terms.returnWindowDays}-day returns${terms.hygieneSealed ? " · hygiene sealed" : ""}`;
+}

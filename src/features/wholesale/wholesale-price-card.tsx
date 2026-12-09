@@ -1,6 +1,6 @@
 "use client";
 
-import { type ProductCountryPriceView, type ProductView, SHIP_READINESS, type ShipReadiness, WHOLESALE_CATEGORIES, type WholesaleCategory } from "@/shared";
+import { type ProductCountryPriceView, type ProductView, RETURN_WINDOW_DAYS, WHOLESALE_CATEGORIES, type WholesaleCategory } from "@/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
@@ -16,17 +16,15 @@ import { apiRequest } from "@/lib/api/client";
 import { formatMoney } from "@/lib/format";
 import { toast } from "@/lib/toast/toast-store";
 
+import { StockOfferFields, type StockOfferValues } from "./stock-offer-fields";
 import { useWholesaleProgramme } from "./use-wholesale";
-import { PRICE_STATUS_DISPLAY, SHIP_READINESS_LABELS, WHOLESALE_KEY } from "./wholesale-display";
+import { describeReturns, PRICE_STATUS_DISPLAY, SHIP_READINESS_LABELS, WHOLESALE_KEY } from "./wholesale-display";
 
-interface PriceValues {
+interface PriceValues extends StockOfferValues {
   category: WholesaleCategory | "";
   wholesale: string;
   rrp: string;
   commodityCode: string;
-  unitsAvailable: string;
-  minimumOrderUnits: string;
-  shipReadiness: ShipReadiness;
 }
 
 export function WholesalePriceCard({ product, canManage, locale }: { product: ProductView; canManage: boolean; locale: string }) {
@@ -72,10 +70,6 @@ function wholeNumber(value: string): number | null {
   return value === "" ? null : Number(value);
 }
 
-function readinessOf(value: string): ShipReadiness {
-  return SHIP_READINESS.find((readiness) => readiness === value) ?? "READY_NOW";
-}
-
 function knownCategory(value: string | null): WholesaleCategory | "" {
   return WHOLESALE_CATEGORIES.find((category) => category === value) ?? "";
 }
@@ -91,8 +85,16 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
     unitsAvailable: current ? String(current.unitsAvailable) : "",
     minimumOrderUnits: current?.minimumOrderUnits ? String(current.minimumOrderUnits) : "",
     shipReadiness: current?.shipReadiness ?? "READY_NOW",
+    returnWindowDays: current?.returnWindowDays ?? RETURN_WINDOW_DAYS[0],
+    hygieneSealed: current?.hygieneSealed ?? false,
   });
-  const offer = { unitsAvailable: wholeNumber(values.unitsAvailable) ?? -1, minimumOrderUnits: wholeNumber(values.minimumOrderUnits), shipReadiness: values.shipReadiness };
+  const offer = {
+    unitsAvailable: wholeNumber(values.unitsAvailable) ?? -1,
+    minimumOrderUnits: wholeNumber(values.minimumOrderUnits),
+    shipReadiness: values.shipReadiness,
+    returnWindowDays: values.returnWindowDays,
+    hygieneSealed: values.hygieneSealed,
+  };
   const priceUnchanged =
     current !== null &&
     current.status !== "REJECTED" &&
@@ -156,7 +158,7 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
         current ? (
           <p className="text-small">
             Wholesale {formatMoney(current.wholesaleMinor, current.currency, locale)} · Retail {formatMoney(current.rrpMinor, current.currency, locale)} · {current.commodityCode} ·{" "}
-            {current.unitsAvailable} available, {SHIP_READINESS_LABELS[current.shipReadiness].toLowerCase()}
+            {current.unitsAvailable} available, {SHIP_READINESS_LABELS[current.shipReadiness].toLowerCase()} · {describeReturns(current)}
           </p>
         ) : null
       ) : (
@@ -196,47 +198,7 @@ function PriceForm({ product, current, currency, countryName, blockedCategories,
               )}
             </Field>
           </div>
-          <div className="flex flex-col gap-3 border-t border-line pt-5">
-            <Stamp as="h2">Stock you can offer</Stamp>
-            <p className="text-small text-ink-soft">Tell us how much you have, so we know what to order. You can change this any time without a new price review.</p>
-            <div className="grid gap-5 sm:grid-cols-3">
-              <Field label="Units available" hint="How many you can sell us now." error={errorFor("unitsAvailable")}>
-                {({ id, describedBy, invalid }) => (
-                  <Input
-                    id={id}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid}
-                    inputMode="numeric"
-                    value={values.unitsAvailable}
-                    onChange={(event) => set({ unitsAvailable: event.target.value.replace(/\D/g, "") })}
-                  />
-                )}
-              </Field>
-              <Field label="Minimum order" hint="Optional. Fewest units per order." error={errorFor("minimumOrderUnits")}>
-                {({ id, describedBy, invalid }) => (
-                  <Input
-                    id={id}
-                    aria-describedby={describedBy}
-                    aria-invalid={invalid}
-                    inputMode="numeric"
-                    value={values.minimumOrderUnits}
-                    onChange={(event) => set({ minimumOrderUnits: event.target.value.replace(/\D/g, "") })}
-                  />
-                )}
-              </Field>
-              <Field label="Ready to send" error={errorFor("shipReadiness")}>
-                {({ id, describedBy, invalid }) => (
-                  <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} value={values.shipReadiness} onChange={(event) => set({ shipReadiness: readinessOf(event.target.value) })}>
-                    {SHIP_READINESS.map((readiness) => (
-                      <option key={readiness} value={readiness}>
-                        {SHIP_READINESS_LABELS[readiness]}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            </div>
-          </div>
+          <StockOfferFields values={values} countryName={countryName} errorFor={errorFor} onChange={set} />
           <FormAlert message={formError} />
           <div>
             <Button type="submit" variant="yellow" loading={save.isPending} disabled={blocked || values.category === "" || values.unitsAvailable === ""}>

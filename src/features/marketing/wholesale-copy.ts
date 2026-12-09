@@ -25,7 +25,7 @@ export function wholesaleSteps(country: PublicCountry): HowItWorksStep[] {
       tone: "sky",
       tilt: "slight",
     },
-    { title: "You're paid monthly.", body: "Every month you get a statement and a payment for everything sold the month before.", tone: "pink", tilt: "left" },
+    { title: "You're paid monthly.", body: "Every month you get a statement and a payment for everything sold whose return period has ended.", tone: "pink", tilt: "left" },
   ];
 }
 

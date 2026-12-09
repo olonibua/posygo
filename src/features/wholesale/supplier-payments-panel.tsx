@@ -42,7 +42,7 @@ export function SupplierPaymentsPanel({ locale }: { locale: string }) {
     <div className="flex flex-col gap-5">
       <StatTileGrid>
         <StatTile tone="lime" label="Owed to you" value={formatMoney(data.owedMinor, data.currency, locale)} note="For units sold and not yet paid" dots={["orange"]} />
-        <StatTile tone="sky" label="Next payment" value={formatDate(data.nextPayoutOn, locale)} note="Covers units sold last month" dots={["yellow"]} />
+        <StatTile tone="sky" label="Next payment" value={formatDate(data.nextPayoutOn, locale)} note="Covers units past their return period" dots={["yellow"]} />
       </StatTileGrid>
       {data.localBankAvailable ? <PayoutMethodCard settlement={data} canManage={hasPermission(user.role, "vendor.wallet.manage")} /> : null}
       {data.payoutMethod === "SWIFT" ? <PayoutAccountCard account={data.payoutAccount} canManage={hasPermission(user.role, "vendor.wallet.manage")} locale={locale} /> : null}

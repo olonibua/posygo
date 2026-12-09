@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicProductView, SellerView, StorefrontTone } from "@/shared";
+import type { ProductReturnTerms, PublicProductView, SellerView, StorefrontTone } from "@/shared";
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/logo";
@@ -14,6 +14,10 @@ import { toast } from "@/lib/toast/toast-store";
 
 import { basket, useBasket } from "../basket-store";
 import { basketKey, type StoreScope, storeHref } from "../store-scope";
+
+function returnsLine(returns: ProductReturnTerms): string {
+  return `${returns.windowDays}-day returns${returns.hygieneSealed ? ", unopened only" : ""}`;
+}
 
 export function ShopHeader({ scope, name }: { scope: StoreScope; name: string }) {
   const lines = useBasket(basketKey(scope));
@@ -88,6 +92,7 @@ export function ProductCard({ product, scope, locale, showStore = false }: Produ
         ) : null}
         <h3 className="text-body font-medium">{product.name}</h3>
         {product.category ? <span className="text-meta font-normal text-ink-faint">{product.category}</span> : null}
+        {product.returns ? <span className="text-meta font-normal text-ink-faint">{returnsLine(product.returns)}</span> : null}
         <p className="mt-auto pt-2 text-h3 tabular-nums">{formatMoney(product.priceMinor, product.currency, locale)}</p>
       </div>
       {showStore ? null : product.inStock ? (
