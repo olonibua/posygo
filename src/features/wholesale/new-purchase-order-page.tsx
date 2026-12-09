@@ -1,6 +1,6 @@
 "use client";
 
-import type { CreatePurchaseOrderInput, ProductCountryPriceView, PurchaseOrderDetailView } from "@/shared";
+import type { CreatePurchaseOrderInput, ProductCountryPriceView, PurchaseOrderDetailView, WarehouseView } from "@/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
@@ -46,7 +46,11 @@ export function NewPurchaseOrderPage() {
   const [supplierKey, setSupplierKey] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [note, setNote] = useState("");
+  const [chosenHub, setChosenHub] = useState("");
+  const warehouses = useQuery({ queryKey: ["warehouse", "warehouses"], queryFn: () => apiRequest<WarehouseView[]>("/v1/warehouse/warehouses") });
   const supplier = suppliers.find((candidate) => candidate.key === supplierKey) ?? null;
+  const hubs = (warehouses.data ?? []).filter((warehouse) => warehouse.active && warehouse.countryCode === supplier?.countryCode);
+  const hubId = hubs.length === 1 ? hubs[0]!.id : chosenHub;
   const lines = (supplier?.products ?? []).map((product) => ({ product, quantity: Number(quantities[product.productId] || 0) })).filter((line) => line.quantity > 0);
   const totalMinor = lines.reduce((total, line) => total + line.quantity * line.product.wholesaleMinor, 0);
 
@@ -68,6 +72,7 @@ export function NewPurchaseOrderPage() {
     create.mutate({
       vendorId: supplier.vendorId,
       countryCode: supplier.countryCode,
+      warehouseId: hubId === "" ? undefined : hubId,
       note: note.trim() === "" ? undefined : note.trim(),
       lines: lines.map((line) => ({ productId: line.product.productId, quantity: line.quantity })),
     });
@@ -93,6 +98,7 @@ export function NewPurchaseOrderPage() {
                   onChange={(event) => {
                     setSupplierKey(event.target.value);
                     setQuantities({});
+                    setChosenHub("");
                   }}
                 >
                   <option value="">Choose a seller</option>
@@ -139,13 +145,38 @@ export function NewPurchaseOrderPage() {
           ) : null}
           {supplier ? (
             <Paper className="flex flex-col gap-5 px-6 py-6">
+              <Stamp as="h2">Deliver to</Stamp>
+              {hubs.length > 1 ? (
+                <Field label="Hub" hint="The seller sends the stock here." error={errorFor("warehouseId")}>
+                  {({ id, describedBy, invalid }) => (
+                    <Select id={id} aria-describedby={describedBy} aria-invalid={invalid} value={chosenHub} onChange={(event) => setChosenHub(event.target.value)}>
+                      <option value="">Choose a hub</option>
+                      {hubs.map((hub) => (
+                        <option key={hub.id} value={hub.id}>
+                          {hub.name} · {hub.city}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              ) : hubs.length === 1 ? (
+                <p className="text-small">
+                  {hubs[0]!.name}, {[...hubs[0]!.addressLines, hubs[0]!.city, hubs[0]!.postalCode].join(", ")}
+                </p>
+              ) : (
+                <FormAlert message={warehouses.isLoading ? null : "No hub is open in this country yet."} />
+              )}
+            </Paper>
+          ) : null}
+          {supplier ? (
+            <Paper className="flex flex-col gap-5 px-6 py-6">
               <Field label="Note for the seller" hint="Optional. Delivery timing, packaging requests and so on." error={errorFor("note")}>
                 {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} maxLength={1000} value={note} onChange={(event) => setNote(event.target.value)} />}
               </Field>
             </Paper>
           ) : null}
           <div className="flex justify-end">
-            <Button type="submit" variant="yellow" size="lg" loading={create.isPending} disabled={!supplier || lines.length === 0}>
+            <Button type="submit" variant="yellow" size="lg" loading={create.isPending} disabled={!supplier || lines.length === 0 || hubId === ""}>
               Save draft
             </Button>
           </div>

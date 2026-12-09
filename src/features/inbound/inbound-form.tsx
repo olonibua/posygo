@@ -82,6 +82,7 @@ export function InboundForm({ inbound, purchaseOrderId, draftKey, onSave }: Inbo
       setValues((current) => ({
         ...current,
         purchaseOrderId: choice.id,
+        warehouseId: choice.warehouseId ?? current.warehouseId,
         lines: choice.lines.filter((line) => line.quantity > 0).map((line) => ({ productId: line.productId, quantity: String(line.quantity) })),
       })),
     [],

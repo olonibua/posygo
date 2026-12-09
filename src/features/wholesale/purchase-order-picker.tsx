@@ -12,6 +12,7 @@ import { WHOLESALE_KEY } from "./wholesale-display";
 
 export interface PurchaseOrderChoice {
   id: string;
+  warehouseId: string | null;
   lines: { productId: string; quantity: number }[];
 }
 
@@ -40,7 +41,11 @@ export function PurchaseOrderPicker({ value, linesFilled, error, onChoose }: Pur
   useEffect(() => {
     if (detail.data && detail.data.id === chosen && chosen !== applied) {
       setApplied(chosen);
-      onChoose({ id: detail.data.id, lines: detail.data.lines.map((line) => ({ productId: line.productId, quantity: Math.max(line.quantity - line.receivedQuantity, 0) })) });
+      onChoose({
+        id: detail.data.id,
+        warehouseId: detail.data.deliverTo?.warehouseId ?? null,
+        lines: detail.data.lines.map((line) => ({ productId: line.productId, quantity: Math.max(line.quantity - line.receivedQuantity, 0) })),
+      });
     }
   }, [detail.data, chosen, applied, onChoose]);
 

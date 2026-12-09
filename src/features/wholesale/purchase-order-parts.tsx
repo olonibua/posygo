@@ -54,6 +54,19 @@ export function PurchaseOrderFacts({ order, locale }: { order: PurchaseOrderDeta
           </div>
         ))}
       </dl>
+      {order.deliverTo ? (
+        <div className="mt-3 border-t border-line pt-3 text-small">
+          <p className="text-ink-soft">Deliver to</p>
+          <address className="not-italic">
+            <b className="font-medium">{order.deliverTo.name}</b>
+            {[...order.deliverTo.addressLines, order.deliverTo.city, order.deliverTo.postalCode].map((line) => (
+              <span key={line} className="block">
+                {line}
+              </span>
+            ))}
+          </address>
+        </div>
+      ) : null}
       {order.note ? <p className="mt-3 border-t border-line pt-3 text-small text-ink-soft">{order.note}</p> : null}
     </Paper>
   );
