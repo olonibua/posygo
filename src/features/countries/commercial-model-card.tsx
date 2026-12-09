@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/api/client";
 import { toast } from "@/lib/toast/toast-store";
 
 import { type AdminCountry, COMMERCIAL_MODEL_DISPLAY } from "./country-display";
+import { HeldStockPanel } from "./held-stock-panel";
 
 export function CommercialModelCard({ country, editable }: { country: AdminCountry; editable: boolean }) {
   const queryClient = useQueryClient();
@@ -40,6 +41,7 @@ export function CommercialModelCard({ country, editable }: { country: AdminCount
           <Field label={`Reason for switching to ${COMMERCIAL_MODEL_DISPLAY[next].label.toLowerCase()}`} hint="Only possible when the country holds no stock and has no open purchase orders.">
             {({ id, describedBy }) => <Textarea id={id} aria-describedby={describedBy} value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} className="min-h-[70px]" />}
           </Field>
+          {next === "WHOLESALE" ? <HeldStockPanel countryCode={country.code} countryName={country.name} reason={reason} editable={editable} /> : null}
           <FormAlert message={errorMessage(change.error)} />
           <div>
             <Button variant="ghost" loading={change.isPending} disabled={reason.trim().length < 3} onClick={() => change.mutate({ commercialModel: next, reason: reason.trim() })}>

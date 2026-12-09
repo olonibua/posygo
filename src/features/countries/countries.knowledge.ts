@@ -11,6 +11,7 @@ export const COUNTRIES_KNOWLEDGE = describePage<PartnerProgramme & ActivationFee
     "Set the activation fee in the card at the top. It is one fee in US dollars for every seller, whatever countries they sell in. Only a super admin can change it.",
     "Press Settings to open that country's trading model and partner programme.",
     "Switch how the country trades if needed. Fulfilment means sellers own their stock. Wholesale means Posygo buys it and sells it.",
+    "If the country still holds stock, the card lists it. Return real sellers' stock to them. For test stock, or stock that's no longer there, write it off with the button under the list, using the reason you typed, then switch.",
     "Set whether it takes applications, the tax and work rules, the safeguards, the custody rules and the tiers.",
     "Save the partner settings.",
   ],
