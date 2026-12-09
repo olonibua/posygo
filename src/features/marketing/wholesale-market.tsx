@@ -7,7 +7,7 @@ import { FaqSection } from "./faq";
 import { countryPhrase } from "./markets";
 import { PageIntro, PageSection } from "./page-intro";
 import { HowItWorks, TrustStrip } from "./sections";
-import { wholesaleBenefits, wholesaleFaq, wholesaleSteps, wholesaleTitle } from "./wholesale-copy";
+import { WHOLESALE_TRUST_POINTS, wholesaleBenefits, wholesaleFaq, wholesaleSteps, wholesaleTitle } from "./wholesale-copy";
 
 export function WholesaleMarket({ country }: { country: PublicCountry }) {
   const place = countryPhrase(country);
@@ -25,7 +25,7 @@ export function WholesaleMarket({ country }: { country: PublicCountry }) {
           </ButtonLink>
         </div>
       </PageIntro>
-      <TrustStrip />
+      <TrustStrip points={WHOLESALE_TRUST_POINTS} />
       <HowItWorks steps={wholesaleSteps(country)} heading={`From your workshop to customers in ${place}.`} />
       <PageSection title="What you get">
         <NotebookNote tone="lime" tilt="none" className="max-w-[760px]">

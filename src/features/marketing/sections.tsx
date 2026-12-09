@@ -11,7 +11,13 @@ import { formatMoney, localeFor } from "@/lib/format";
 import { countryPath } from "./markets";
 import { WhatsAppButton } from "./whatsapp-button";
 
-const TRUST_POINTS: ReadonlyArray<{ title: string; body: string; tone: Tone }> = [
+export interface TrustPoint {
+  title: string;
+  body: string;
+  tone: Tone;
+}
+
+const TRUST_POINTS: readonly TrustPoint[] = [
   { title: "Delivered in days", body: "Orders go out from the country your customer is in.", tone: "sky" },
   { title: "Real-time tracking", body: "Every box, unit and parcel is logged as it moves.", tone: "lime" },
   { title: "Photo proof on every order", body: "A photo of each sealed parcel before it's sent.", tone: "yellow" },
@@ -43,11 +49,11 @@ const SAFEGUARDS: ReadonlyArray<{ label: string; tone: Tone }> = [
   { label: "See your stock any time", tone: "pink" },
 ];
 
-export function TrustStrip() {
+export function TrustStrip({ points = TRUST_POINTS }: { points?: readonly TrustPoint[] }) {
   return (
     <section aria-label="Why vendors trust us" className="pt-10 sm:pt-14">
       <ul className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {TRUST_POINTS.map((point) => (
+        {points.map((point) => (
           <li key={point.title} className="motion-rise motion-lift rounded-card bg-paper px-5 py-4 shadow-[inset_0_0_0_1.5px_var(--line)]">
             <Chip tone={point.tone}>{point.title}</Chip>
             <p className="mt-2.5 text-small text-ink-soft">{point.body}</p>

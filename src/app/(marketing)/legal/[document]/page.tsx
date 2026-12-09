@@ -18,18 +18,23 @@ interface LegalEntry {
   kind: LegalDocumentKind;
   title: string;
   summary: string;
-  wholesaleOnly?: boolean;
+  market?: "WHOLESALE" | "FULFILMENT";
 }
 
 const DOCUMENTS: Record<string, LegalEntry> = {
   terms: { kind: "TERMS", title: "Terms of Service", summary: "The terms that apply when you use Posygo, for each country we serve." },
   privacy: { kind: "PRIVACY", title: "Privacy Policy", summary: "What personal information Posygo keeps, why, for how long and who it's shared with, for each country we serve." },
-  "vendor-agreement": { kind: "VENDOR_AGREEMENT", title: "Fulfilment Services Agreement", summary: "The agreement between Posygo and sellers who store stock with us, for each country we serve." },
+  "vendor-agreement": {
+    kind: "VENDOR_AGREEMENT",
+    title: "Fulfilment Services Agreement",
+    summary: "The agreement between Posygo and sellers who store stock with us, for each country we serve.",
+    market: "FULFILMENT",
+  },
   "terms-of-sale": {
     kind: "TERMS_OF_SALE",
     title: "Terms of Sale",
     summary: "The terms that apply when you buy from Posygo: delivery, changing your mind, faulty products and refunds.",
-    wholesaleOnly: true,
+    market: "WHOLESALE",
   },
 };
 
@@ -50,7 +55,7 @@ export default async function LegalPage({ params, searchParams }: { params: Prom
     notFound();
   }
   const live: PublicCountry[] = await fetchLiveCountries();
-  const countries = entry.wholesaleOnly ? live.filter((item) => item.commercialModel === "WHOLESALE") : live;
+  const countries = entry.market ? live.filter((item) => item.commercialModel === entry.market) : live;
   const requested = (await searchParams).country;
   const country = countries.find((item) => item.code === requested) ?? countries[0];
   const published = country ? await fetchDocument(country.code, entry.kind) : null;

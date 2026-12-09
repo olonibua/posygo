@@ -2,7 +2,7 @@ import type { PublicCountry } from "@/shared";
 
 import type { FaqItem } from "./faq";
 import { capitalised, countryPhrase, fulfilmentWord, isWholesale, shortName } from "./markets";
-import type { HowItWorksStep } from "./sections";
+import type { HowItWorksStep, TrustPoint } from "./sections";
 
 export function wholesaleTitle(country: PublicCountry): string {
   const short = shortName(country.code);
@@ -75,3 +75,10 @@ export function marketHeadline(country: PublicCountry): string {
   const place = countryPhrase(country);
   return isWholesale(country) ? `Selling in ${place}` : `${capitalised(fulfilmentWord(country.code))} in ${place}`;
 }
+
+export const WHOLESALE_TRUST_POINTS: readonly TrustPoint[] = [
+  { title: "No fees", body: "No storage, packing or delivery fees. You're paid the price you agreed.", tone: "sky" },
+  { title: "Paid every month", body: "A statement and a payment for everything sold the month before.", tone: "lime" },
+  { title: "Counted on arrival", body: "Every box is counted and photographed when it reaches our hub.", tone: "yellow" },
+  { title: "Nothing left unpaid", body: "Unsold stock is paid for or sent back by the date in your agreement.", tone: "pink" },
+];
