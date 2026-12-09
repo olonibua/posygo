@@ -12,7 +12,7 @@ import { requireFeature } from "@/lib/features";
 
 export const metadata = publicPage({
   title: "Marketplace: shop independent sellers",
-  description: "Shop independent brands in one place. Every order is packed close to you and sent with tracking, so it arrives in days, not weeks.",
+  description: "Shop independent brands in one place. Every order is packed close to you and sent with tracking, so it arrives from close by, not from across the world.",
   path: "/marketplace",
 });
 

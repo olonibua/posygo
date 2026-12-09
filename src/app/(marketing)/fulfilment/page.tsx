@@ -40,7 +40,7 @@ export default async function FulfilmentIndexPage() {
       />
       <main id="main" className="mx-auto max-w-container px-4 pb-24 sm:px-8">
         <PageIntro stamp="Where we deliver" title="Fast delivery in the countries you sell to">
-          <p>In each country below we store your stock, then pack and deliver every order in days. Pick one to see its prices and how it works there.</p>
+          <p>In each country below we store your stock, then pack and deliver every order from close by. Pick one to see its prices and how it works there.</p>
         </PageIntro>
         {markets.length === 0 ? (
           <p className="mt-10 text-ink-soft">We&apos;re opening our first countries soon.</p>

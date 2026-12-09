@@ -10,11 +10,11 @@ import { breadcrumbs, faqPage } from "@/lib/structured-data";
 
 export const metadata = publicPage({
   title: "How fast ecommerce fulfilment works",
-  description: "How Posygo gets your products closer to your customers: send us your stock, sell as usual, and every order is packed, photographed and delivered in days with tracking.",
+  description: "How Posygo gets your products closer to your customers: send us your stock, sell as usual, and every order is packed, photographed and delivered with tracking.",
   path: "/how-it-works",
 });
 
-const STEPS = ["Choose the countries you sell to", "Send us your stock", "Sell as usual", "Customers get their orders in days"];
+const STEPS = ["Choose the countries you sell to", "Send us your stock", "Sell as usual", "Customers get their orders from close by"];
 
 export default function HowItWorksPage() {
   return (
@@ -32,7 +32,7 @@ export default function HowItWorksPage() {
       />
       <main id="main" className="mx-auto max-w-container px-4 sm:px-8">
         <PageIntro stamp="How it works" title="Sell abroad without opening a warehouse">
-          <p>We keep your stock in your customers&apos; country. We count it, pack each order and deliver it in days, and you see every step.</p>
+          <p>We keep your stock in your customers&apos; country. We count it, pack each order and deliver it from close by, and you see every step.</p>
           <div className="mt-8">
             <ButtonLink href="/signup">Get started →</ButtonLink>
           </div>

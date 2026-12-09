@@ -69,7 +69,7 @@ export default async function AfricanBrandsPage({ params }: Props) {
         <PageIntro stamp={`Selling from Africa to ${country.name}`} title={africanBrandsTitle(country)}>
           <p>
             Your brand is in {AFRICAN_SELLER_COUNTRIES} or anywhere in Africa, and your customers are in {place}. Send your stock in bulk, we store it in {place}, and each order is packed and
-            delivered locally in days, with tracking. No more shipping every order across the world.
+            delivered locally, with tracking. No more shipping every order across the world.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/signup">Start selling in {place} →</ButtonLink>
