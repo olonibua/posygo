@@ -33,7 +33,7 @@ export function AdminWholesalePage() {
       <PageHeader
         stamp="Wholesale"
         title="Stock we buy"
-        lead="In wholesale countries Posygo buys sellers' stock and sells it as the retailer. Approve prices, send purchase orders, then pay suppliers each month for what sold."
+        lead="In wholesale countries Posygo buys sellers' stock and sells it as the retailer. Approve prices, send purchase orders, then pay suppliers for each unit once its return period ends."
         action={
           canManage ? (
             <ButtonLink href="/admin/wholesale/purchase-orders/new" variant="yellow" size="lg">

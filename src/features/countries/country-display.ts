@@ -31,5 +31,9 @@ export interface AdminCountry {
 
 export const COMMERCIAL_MODEL_DISPLAY: Record<CommercialModel, { label: string; tone: Tone; description: string }> = {
   FULFILMENT: { label: "Fulfilment", tone: "sky", description: "Sellers keep ownership of their stock, pay storage and packing fees, and sell to customers themselves." },
-  WHOLESALE: { label: "Wholesale", tone: "orange", description: "Posygo buys sellers' stock on deferred payment and sells it to customers as the retailer. Sellers are paid monthly for what sells." },
+  WHOLESALE: {
+    label: "Wholesale",
+    tone: "orange",
+    description: "Posygo buys sellers' stock on deferred payment and sells it to customers as the retailer. Sellers are paid for each unit once its return period endss.",
+  },
 };

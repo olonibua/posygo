@@ -60,7 +60,11 @@ export function PurchaseOrdersPage() {
 
   return (
     <div className="flex flex-col gap-7">
-      <PageHeader stamp="Purchase orders" title="Stock we're buying from you" lead="We buy your stock for this country, sell it to customers here and pay you every month for what sells." />
+      <PageHeader
+        stamp="Purchase orders"
+        title="Stock we're buying from you"
+        lead="We buy your stock for this country, sell it to customers here and pay you for each unit once its return period ends."
+      />
       {wholesale ? (
         <>
           {programme.data.settings.registeredSellersMayFulfil ? <VatRegistrationCard programme={programme.data} canManage={hasPermission(user.role, "vendor.markets.manage")} /> : null}
@@ -69,8 +73,8 @@ export function PurchaseOrdersPage() {
             <NotebookNote tone="yellow" tilt="none">
               <Stamp className="text-cocoa">How payment works</Stamp>
               <p className="mt-2 text-small">
-                We pay each month, around day {programme.data.settings.payoutDayOfMonth}, for the units whose return period ended the month before. Within {programme.data.settings.settlementDays} days
-                of a delivery arriving, we pay for anything still unsold or send it back to you at our cost.
+                We pay you for each unit sold once the customer&apos;s return period has ended. You get a statement the day after, and we pay it once we&apos;ve checked it. Within{" "}
+                {programme.data.settings.settlementDays} days of a delivery arriving, we pay for anything still unsold or send it back to you at our cost.
               </p>
             </NotebookNote>
           </div>

@@ -16,7 +16,7 @@ export function WholesaleMarket({ country }: { country: PublicCountry }) {
       <PageIntro stamp={country.name} title={wholesaleTitle(country)}>
         <p>
           Your customers are in {place} and your brand is in Africa. Send us your products in bulk. We buy them at the wholesale price we agree with you, sell them in {country.currency} and deliver
-          every order locally. You&apos;re paid every month for what sells.
+          every order locally. You&apos;re paid for each unit sold once its return period ends.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/signup">Start selling in {place} →</ButtonLink>

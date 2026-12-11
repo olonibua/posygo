@@ -13,7 +13,7 @@ export const PURCHASE_ORDERS_KNOWLEDGE = describePage<Record<"group" | "view" | 
     "After accepting, send the stock in against that purchase order from the purchase order page.",
   ],
   fields: {
-    view: { labels: ["Purchase orders or payments"], meaning: "Payments shows what we owe you, when we'll pay, your bank details, your monthly statements and any stock coming up for settlement." },
+    view: { labels: ["Purchase orders or payments"], meaning: "Payments shows what we owe you, when we'll pay, your bank details, your statements and any stock coming up for settlement." },
     accountName: { labels: ["Account name"], meaning: "The name on your export account, exactly as your bank shows it." },
     bankName: { labels: ["Bank name"], meaning: "The bank that holds your export account." },
     bankAddress: { labels: ["Bank branch address"], meaning: "The branch address your bank gives for international payments." },
@@ -49,7 +49,7 @@ export const PURCHASE_ORDER_KNOWLEDGE = describePage<PurchaseOrderActionInput>({
     "Check every product, unit count and price.",
     "Accept the order if you can send all of it, or decline it and tell us why.",
     "Once accepted, choose Send this stock to declare the shipment. The products and units are filled in for you.",
-    "We own the stock once the hub has counted it, and we pay you each month for the units that sold and whose return period has ended.",
+    "We own the stock once the hub has counted it, and we pay you for each unit sold once its return period has ended.",
   ],
   fields: {
     action: { labels: [], meaning: "Accept agrees to supply the stock at the prices shown. Decline tells us you can't supply it." },
@@ -106,7 +106,7 @@ export const ADMIN_PURCHASE_ORDER_KNOWLEDGE = describePage<PurchaseOrderActionIn
 export const STATEMENT_KNOWLEDGE = describePage({
   route: "/purchase-orders/statements/[id]",
   title: "Statement",
-  purpose: "One monthly statement: every unit we paid you for, any adjustments, and how and when the payment was sent.",
+  purpose: "One statement: every unit we paid you for, any adjustments, and how and when the payment was sent.",
   steps: [
     "Check the units and amounts.",
     "Check the payment reference against what arrives in your account. If you're paid into a local account, Received as shows the amount in your own currency.",
@@ -119,7 +119,7 @@ export const STATEMENT_KNOWLEDGE = describePage({
 export const ADMIN_STATEMENT_KNOWLEDGE = describePage<RecordSupplierPaymentInput>({
   route: "/admin/wholesale/statements/[id]",
   title: "Supplier statement",
-  purpose: "A monthly statement of what Posygo owes a supplier, with the bank details to pay it and the record of payment.",
+  purpose: "A statement of what Posygo owes a supplier, with the bank details to pay it and the record of payment.",
   steps: [
     "Check every line, then approve the statement. Approving needs finance approval rights.",
     "For a supplier paid into their export account, a different team member shows the full account number, copies the wire instruction, sends the money from the bank, then records the payment here with its reference and the supplier's export reference.",

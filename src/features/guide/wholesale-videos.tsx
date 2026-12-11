@@ -36,7 +36,7 @@ export function WholesaleBrandVideo({ countryName }: { countryName: string }) {
     <ExplainerVideo
       video={BRANDS}
       title={`How selling in ${countryName} works`}
-      body="Send your wholesale price, sign the supply agreement, accept our purchase order and send your stock. We sell it and pay you every month for what sold."
+      body="Send your wholesale price, sign the supply agreement, accept our purchase order and send your stock. We sell it and pay you for each unit once its return period ends."
     />
   );
 }

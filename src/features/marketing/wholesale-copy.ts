@@ -11,7 +11,7 @@ export function wholesaleTitle(country: PublicCountry): string {
 
 export function wholesaleDescription(country: PublicCountry): string {
   const place = countryPhrase(country);
-  return `Sell your brand to customers in ${place}. We buy your stock at the wholesale price you agree, sell it in ${country.currency} and deliver every order locally. You're paid every month for what sells.`;
+  return `Sell your brand to customers in ${place}. We buy your stock at the wholesale price you agree, sell it in ${country.currency} and deliver every order locally. You're paid for each unit sold once its return period ends.`;
 }
 
 export function wholesaleSteps(country: PublicCountry): HowItWorksStep[] {
@@ -25,7 +25,7 @@ export function wholesaleSteps(country: PublicCountry): HowItWorksStep[] {
       tone: "sky",
       tilt: "slight",
     },
-    { title: "You're paid monthly.", body: "Every month you get a statement and a payment for everything sold whose return period has ended.", tone: "pink", tilt: "left" },
+    { title: "You're paid after the return period.", body: "Once a unit's return period ends, you get a statement for it and we pay you.", tone: "pink", tilt: "left" },
   ];
 }
 
@@ -36,7 +36,7 @@ export function wholesaleBenefits(country: PublicCountry): string[] {
     "No storage, packing or delivery fees",
     `We handle payments, VAT, returns and customer service in ${place}`,
     "Your products on your own website, your Posygo store and the marketplace",
-    "A statement and a payment every month",
+    "Paid for each unit once its return period ends",
     "Anything unsold by the date in your agreement, we pay for or send back at our cost",
   ];
 }
@@ -55,7 +55,7 @@ export function wholesaleFaq(country: PublicCountry): FaqItem[] {
     {
       question: "When do I get paid?",
       answer:
-        "Every month, for the units sold the month before, to the bank account you register with us. You see each sale and return on your statement first. Bank details are checked before any payment goes to a new account.",
+        "For each unit sold, once the customer's return period has ended, to the bank account you register with us. You see each sale and return on your statement first. Bank details are checked before any payment goes to a new account.",
     },
     { question: "What happens to stock that doesn't sell?", answer: "By the date in your supply agreement, we either pay for anything still unsold or send it back to you at our cost." },
     {
@@ -78,7 +78,7 @@ export function marketHeadline(country: PublicCountry): string {
 
 export const WHOLESALE_TRUST_POINTS: readonly TrustPoint[] = [
   { title: "No fees", body: "No storage, packing or delivery fees. You're paid the price you agreed.", tone: "sky" },
-  { title: "Paid every month", body: "A statement and a payment for everything sold the month before.", tone: "lime" },
+  { title: "Paid after each return period", body: "A statement and a payment for every unit once its return period ends.", tone: "lime" },
   { title: "Counted on arrival", body: "Every box is counted and photographed when it reaches our hub.", tone: "yellow" },
   { title: "Nothing left unpaid", body: "Unsold stock is paid for or sent back by the date in your agreement.", tone: "pink" },
 ];

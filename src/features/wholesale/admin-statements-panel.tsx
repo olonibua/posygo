@@ -55,7 +55,7 @@ export function AdminStatementsPanel() {
         columns={COLUMNS}
         rows={statements.data ?? []}
         rowKey={(row) => row.id}
-        empty={statements.isLoading ? "Loading statements…" : <EmptyState title="Nothing here" body="Statements are drafted each month on the payment day for units sold the month before." />}
+        empty={statements.isLoading ? "Loading statements…" : <EmptyState title="Nothing here" body="A statement is drafted each morning for every supplier with units whose return period ended." />}
       />
       {hasPermission(user.role, "finance.adjust") ? <AdjustmentForm /> : null}
     </div>

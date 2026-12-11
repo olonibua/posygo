@@ -42,7 +42,13 @@ export function SupplierPaymentsPanel({ locale }: { locale: string }) {
     <div className="flex flex-col gap-5">
       <StatTileGrid>
         <StatTile tone="lime" label="Owed to you" value={formatMoney(data.owedMinor, data.currency, locale)} note="For units sold and not yet paid" dots={["orange"]} />
-        <StatTile tone="sky" label="Next payment" value={formatDate(data.nextPayoutOn, locale)} note="Covers units past their return period" dots={["yellow"]} />
+        <StatTile
+          tone="sky"
+          label="Next payment"
+          value={data.nextPayoutOn ? formatDate(data.nextPayoutOn, locale) : "—"}
+          note={data.nextPayoutOn ? "Statement for units past their return period" : "Nothing waiting yet"}
+          dots={["yellow"]}
+        />
       </StatTileGrid>
       {data.localBankAvailable ? <PayoutMethodCard settlement={data} canManage={hasPermission(user.role, "vendor.wallet.manage")} /> : null}
       {data.payoutMethod === "SWIFT" ? <PayoutAccountCard account={data.payoutAccount} canManage={hasPermission(user.role, "vendor.wallet.manage")} locale={locale} /> : null}
@@ -51,7 +57,7 @@ export function SupplierPaymentsPanel({ locale }: { locale: string }) {
         columns={statementColumns}
         rows={data.statements}
         rowKey={(row) => row.id}
-        empty={<EmptyState title="No statements yet" body="Your first statement appears after the first month with sales." />}
+        empty={<EmptyState title="No statements yet" body="Your first statement appears the day after your first sale's return period ends." />}
       />
       {data.lotsDue.length > 0 ? <DataTable caption="Stock coming up for settlement" columns={lotColumns} rows={data.lotsDue} rowKey={(row) => row.lotId} empty="Nothing due" /> : null}
     </div>
