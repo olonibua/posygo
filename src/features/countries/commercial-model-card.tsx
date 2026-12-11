@@ -14,6 +14,7 @@ import { toast } from "@/lib/toast/toast-store";
 
 import { type AdminCountry, COMMERCIAL_MODEL_DISPLAY } from "./country-display";
 import { HeldStockPanel } from "./held-stock-panel";
+import { RegisteredFulfilmentSetting } from "./registered-fulfilment-setting";
 
 export function CommercialModelCard({ country, editable }: { country: AdminCountry; editable: boolean }) {
   const queryClient = useQueryClient();
@@ -50,6 +51,7 @@ export function CommercialModelCard({ country, editable }: { country: AdminCount
           </div>
         </>
       ) : null}
+      {country.commercialModel === "WHOLESALE" ? <RegisteredFulfilmentSetting country={country} editable={editable} /> : null}
     </Paper>
   );
 }

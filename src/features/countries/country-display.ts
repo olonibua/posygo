@@ -25,7 +25,7 @@ export interface AdminCountry {
   currency: string;
   status: CountryStatus;
   commercialModel: CommercialModel;
-  config: { tax: TaxRules; locale: string; partners?: unknown };
+  config: { tax: TaxRules; locale: string; partners?: unknown; wholesale?: unknown };
   updatedAt: string;
 }
 

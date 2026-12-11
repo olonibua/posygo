@@ -18,6 +18,7 @@ import { PurchaseOrderStatusPill } from "./purchase-order-parts";
 import { SupplierPaymentsPanel } from "./supplier-payments-panel";
 import { SupplyAgreementCard } from "./supply-agreement-card";
 import { useWholesaleProgramme } from "./use-wholesale";
+import { VatRegistrationCard } from "./vat-registration-card";
 import { WHOLESALE_KEY } from "./wholesale-display";
 
 type Group = "action" | "open" | "done";
@@ -62,6 +63,7 @@ export function PurchaseOrdersPage() {
       <PageHeader stamp="Purchase orders" title="Stock we're buying from you" lead="We buy your stock for this country, sell it to customers here and pay you every month for what sells." />
       {wholesale ? (
         <>
+          {programme.data.settings.registeredSellersMayFulfil ? <VatRegistrationCard programme={programme.data} canManage={hasPermission(user.role, "vendor.markets.manage")} /> : null}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <SupplyAgreementCard programme={programme.data} canSign={hasPermission(user.role, "vendor.markets.manage")} locale={locale} />
             <NotebookNote tone="yellow" tilt="none">
@@ -103,8 +105,12 @@ export function PurchaseOrdersPage() {
         </>
       ) : (
         <EmptyState
-          title="Not used in this country"
-          body="In this country you keep ownership of your stock and pay storage and packing fees. Choose another country at the top of the page to see its purchase orders."
+          title={programme.data.vatRegistration.status === "VERIFIED" ? "You sell your own stock here" : "Not used in this country"}
+          body={
+            programme.data.vatRegistration.status === "VERIFIED"
+              ? `Your VAT number ${programme.data.vatRegistration.vatNumber ?? ""} is verified, so in this country you keep ownership of your stock and pay storage and packing fees.`
+              : "In this country you keep ownership of your stock and pay storage and packing fees. Choose another country at the top of the page to see its purchase orders."
+          }
         />
       )}
     </div>

@@ -11,15 +11,17 @@ import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { AdminPurchaseOrdersPanel } from "./admin-purchase-orders-panel";
 import { AdminSettlementLotsPanel } from "./admin-settlement-lots-panel";
 import { AdminStatementsPanel } from "./admin-statements-panel";
+import { AdminVatRegistrationsPanel } from "./admin-vat-registrations-panel";
 import { PriceReviewPanel } from "./price-review-panel";
 
-type Tab = "prices" | "orders" | "statements" | "settlement";
+type Tab = "prices" | "orders" | "statements" | "settlement" | "vat";
 
 const TABS: ReadonlyArray<{ value: Tab; label: string }> = [
   { value: "prices", label: "Prices" },
   { value: "orders", label: "Purchase orders" },
   { value: "statements", label: "Statements" },
   { value: "settlement", label: "Settlement dates" },
+  { value: "vat", label: "VAT-registered sellers" },
 ];
 
 export function AdminWholesalePage() {
@@ -45,6 +47,7 @@ export function AdminWholesalePage() {
       {tab === "orders" ? <AdminPurchaseOrdersPanel /> : null}
       {tab === "statements" ? <AdminStatementsPanel /> : null}
       {tab === "settlement" ? <AdminSettlementLotsPanel /> : null}
+      {tab === "vat" ? <AdminVatRegistrationsPanel canManage={canManage} /> : null}
     </div>
   );
 }

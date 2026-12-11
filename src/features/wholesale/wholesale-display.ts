@@ -1,4 +1,4 @@
-import type { ProductCountryPriceView, ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus, ReturnWindowDays, ShipReadiness } from "@/shared";
+import type { ProductCountryPriceView, ProductPriceStatus, PurchaseOrderAction, PurchaseOrderStatus, ReturnWindowDays, ShipReadiness, VatRegistrationStatus } from "@/shared";
 
 import type { Tone } from "@/components/ui/tone";
 
@@ -42,3 +42,12 @@ export const RETURN_WINDOW_LABELS: Record<ReturnWindowDays, string> = { 14: "14 
 export function describeReturns(terms: Pick<ProductCountryPriceView, "returnWindowDays" | "hygieneSealed">): string {
   return `${terms.returnWindowDays}-day returns${terms.hygieneSealed ? " · hygiene sealed" : ""}`;
 }
+
+export const VAT_REGISTRATION_DISPLAY: Record<VatRegistrationStatus, { label: string; tone: Tone }> = {
+  NONE: { label: "Not sent", tone: "cocoa" },
+  PENDING: { label: "To check", tone: "yellow" },
+  VERIFIED: { label: "Verified", tone: "lime" },
+  REJECTED: { label: "Rejected", tone: "pink" },
+};
+
+export const HMRC_VAT_CHECKER_URL = "https://www.tax.service.gov.uk/check-vat-number/enter-vat-details";
