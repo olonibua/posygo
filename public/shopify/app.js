@@ -136,33 +136,30 @@
     }
   }
 
-  function renderRecent(recent) {
-    if (recent.length === 0) {
-      return el("p", { class: "soft" }, "No orders yet. Paid orders for products at the Posygo location show up here.");
-    }
-    return el("table", {},
-      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Order"), el("th", { scope: "col" }, "Status"), el("th", { scope: "col" }, "Details"))),
-      el("tbody", {}, recent.map((item) => {
-        const [label, tone] = OUTCOMES[item.outcome] ?? [item.outcome, "neutral"];
-        return el("tr", {},
-          el("td", {}, item.orderName),
-          el("td", {}, el("span", { class: `badge ${tone}` }, label)),
-          el("td", { class: "soft" }, item.message),
-        );
-      })),
+  function waitingRow(order) {
+    return el("tr", {},
+      el("td", {}, order.orderName),
+      el("td", {}, el("span", { class: "badge attention" }, "Waiting for you")),
+      el("td", { class: "soft" }, "Paid. ", el("a", { href: `shopify://admin/orders/${order.orderId}`, target: "_top" }, "Open the order"), " and click Request fulfillment to send it to the hub."),
     );
   }
 
-  function renderWaiting(waiting) {
-    if (!waiting || waiting.length === 0) {
-      return null;
+  function requestRow(item) {
+    const [label, tone] = OUTCOMES[item.outcome] ?? [item.outcome, "neutral"];
+    return el("tr", {},
+      el("td", {}, item.orderName),
+      el("td", {}, el("span", { class: `badge ${tone}` }, label)),
+      el("td", { class: "soft" }, item.message),
+    );
+  }
+
+  function renderOrders(waiting, recent) {
+    if (waiting.length === 0 && recent.length === 0) {
+      return el("p", { class: "soft" }, "No orders yet. A paid order shows here as soon as it includes a product stocked at the Posygo location.");
     }
-    return el("section", { class: "card attention" },
-      el("h2", {}, waiting.length === 1 ? "1 order is waiting for you" : `${waiting.length} orders are waiting for you`),
-      el("p", {}, "These are paid but haven't gone to the hub yet. Open each one and click Request fulfillment."),
-      el("ul", { class: "waiting" }, waiting.map((order) =>
-        el("li", {}, el("a", { href: `shopify://admin/orders/${order.orderId}`, target: "_top" }, `Open ${order.orderName}`)),
-      )),
+    return el("table", {},
+      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Order"), el("th", { scope: "col" }, "Status"), el("th", { scope: "col" }, "Details"))),
+      el("tbody", {}, waiting.map(waitingRow), recent.map(requestRow)),
     );
   }
 
@@ -189,8 +186,7 @@
         el("p", { class: "soft small" }, "If the Posygo hub ships all your orders, Shopify can send them for you: Settings → General → Order processing → Automatically fulfill the order's line items."),
         el("p", { class: "small" }, el("a", { href: "/guides/posygo-shopify-guide.pdf", target: "_blank", rel: "noopener" }, "Download the step-by-step guide (PDF)"), " · ", el("a", { href: "/videos/connect-shopify.mp4", target: "_blank", rel: "noopener" }, "Watch the 80-second video")),
       ),
-      renderWaiting(shop.waiting),
-      el("section", { class: "card" }, el("h2", {}, "Recent orders"), renderRecent(shop.recent)),
+      el("section", { class: "card" }, el("h2", {}, "Recent orders"), renderOrders(shop.waiting ?? [], shop.recent)),
       el("section", { class: "card quiet" },
         el("h2", {}, "Disconnect"),
         el("p", { class: "soft" }, "Removes the Posygo location from your shop. Orders already with the hub still ship."),
