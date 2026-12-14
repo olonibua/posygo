@@ -7,21 +7,26 @@ import { FeaturePanel } from "@/components/ui/surfaces";
 import { ExplainerVideo } from "@/features/guide/explainer-video";
 import { WebsiteButtonSection } from "@/features/embed/website-button-section";
 import { WhatsAppButton } from "@/features/marketing/whatsapp-button";
+import { useSelectedCountry } from "@/features/seller-countries/selected-country";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { localeFor } from "@/lib/format";
 
 import { ApiKeysSection } from "./api-keys-section";
 import { type IntegrationRoute, IntegrationRoutes } from "./integration-routes";
+import { ConnectSteps, DeveloperExample } from "./key-guides";
+import { OlderStoreConnections } from "./older-store-connections";
 import { hasStoreGuide, StoreGuide } from "./store-guide";
-import { StoreConnectionsSection } from "./store-connections-section";
 
 const VIDEO = { src: "/videos/connect-your-shop.mp4", poster: "/videos/connect-your-shop.jpg", label: "How to connect your shop to Posygo, a short video", stamp: "Connect your shop · 80 sec" };
+const NAME_HINTS: Record<IntegrationRoute, string> = { SHOPIFY: "For example 'Shopify store'.", WOOCOMMERCE: "For example 'WooCommerce shop'.", API: "Where it's used, for example 'Main website'." };
 const SETUP_HELP_MESSAGE = "Hi Posygo, please help me connect my online shop to Posygo.";
 
 export function IntegrationsPage() {
   const user = useCurrentUser();
   const locale = localeFor(user.countryCode);
   const [route, setRoute] = useState<IntegrationRoute>("SHOPIFY");
+  const { countries } = useSelectedCountry();
+  const sellsWholesale = countries.some((country) => country.sellingModel === "WHOLESALE");
 
   return (
     <div className="flex flex-col gap-7">
@@ -36,8 +41,9 @@ export function IntegrationsPage() {
         <IntegrationRoutes selected={route} onSelect={setRoute} />
       </section>
       {hasStoreGuide(route) ? <StoreGuide key={route} platform={route} /> : null}
-      {route === "API" ? <ApiKeysSection locale={locale} /> : <StoreConnectionsSection key={route} platform={route} locale={locale} />}
-      <WebsiteButtonSection locale={locale} />
+      <ApiKeysSection locale={locale} nameHint={NAME_HINTS[route]} guide={route === "API" ? <DeveloperExample /> : <ConnectSteps platform={route} />} />
+      {route === "API" ? null : <OlderStoreConnections key={route} platform={route} locale={locale} />}
+      {sellsWholesale ? <WebsiteButtonSection locale={locale} /> : null}
       <FeaturePanel
         tone="cocoa"
         stamp="No developer? No problem"

@@ -109,9 +109,10 @@ export const INTEGRATIONS_KNOWLEDGE = describePage<z.infer<typeof createApiKeySc
   title: "Integrations",
   purpose: "Connect your shop or system so its orders arrive here on their own, using a private key.",
   steps: [
+    "Choose where you sell: Shopify, WooCommerce or another website.",
     "Give the new key a name that says where it's used, and create it.",
     "Copy the key straight away. It's only shown once.",
-    "Put the key on your shop's server and send orders as shown in the example. Each order names the country it's for, and the address must be in that country.",
+    "Shopify: paste the key into the Posygo app, choose your stock's country and connect. WooCommerce: paste it into the Posygo Fulfilment plugin. Another website: your developer sends orders as shown in the example.",
     "Revoke a key you no longer use. Anything using it stops working immediately.",
   ],
   fields: {
