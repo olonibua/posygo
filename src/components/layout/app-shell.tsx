@@ -2,13 +2,11 @@
 
 import type { SessionUser } from "@/shared";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { toneSurface } from "@/components/ui/tone";
-import { useAuth } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/cn";
 
 import { chatSideOf, useChatLive } from "@/features/chat/use-chat";
@@ -17,6 +15,7 @@ import { ActivationGate } from "@/features/onboarding/activation/activation-gate
 import { CountrySwitcher } from "@/features/seller-countries/country-switcher";
 import { SelectedCountryProvider } from "@/features/seller-countries/selected-country";
 
+import { AccountMenu } from "./account-menu";
 import { ActivityBell } from "./activity-bell";
 import { activeItem, type Console, visibleItems } from "./navigation";
 import { Sidebar } from "./sidebar";
@@ -115,17 +114,9 @@ function Drawer({ state, console, user, onClose, onClosed }: { state: DrawerStat
 }
 
 function Topbar({ console, user, sells, onOpenMenu }: { console: Console; user: SessionUser; sells: boolean; onOpenMenu: () => void }) {
-  const { signOut } = useAuth();
-  const router = useRouter();
   const pathname = usePathname();
   const section = activeItem(visibleItems(console, user), pathname);
   const nested = section?.href !== undefined && pathname !== section.href;
-  const initials = (user.businessName ?? user.email).slice(0, 2).toUpperCase();
-
-  async function handleSignOut() {
-    await signOut();
-    router.replace("/login");
-  }
 
   return (
     <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 border-b border-line bg-white/90 px-4 backdrop-blur sm:px-9">
@@ -163,16 +154,7 @@ function Topbar({ console, user, sells, onOpenMenu }: { console: Console; user: 
       <div className="flex shrink-0 items-center gap-2.5 sm:gap-3.5">
         {sells ? <CountrySwitcher /> : null}
         <ActivityBell />
-        <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-nav bg-lime sm:grid font-semibold text-cocoa" aria-hidden>
-          {initials}
-        </span>
-        <div className="hidden max-w-[240px] 2xl:block">
-          <b className="block truncate text-[15px] font-medium">{user.email}</b>
-          <span className="text-label uppercase tracking-[1.2px] text-ink-faint">{user.role.replace(/_/g, " ")}</span>
-        </div>
-        <Button variant="ghost" onClick={() => void handleSignOut()} icon={<Icon name="signOut" className="h-4 w-4" />}>
-          <span className="hidden 2xl:inline">Sign out</span>
-        </Button>
+        <AccountMenu user={user} />
       </div>
     </header>
   );
