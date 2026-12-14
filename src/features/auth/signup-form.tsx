@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { type PublicCountry, type SignupInput, signupSchema } from "@/shared";
+import { offersWholesale, type PublicCountry, type SignupInput, signupSchema } from "@/shared";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -14,17 +14,28 @@ import { apiRequest } from "@/lib/api/client";
 import { applyServerErrors } from "@/lib/forms";
 
 import { CountryPicker } from "@/features/seller-countries/country-picker";
+import { SellingModelPicker, wholesaleNoteFor } from "@/features/seller-countries/selling-model-picker";
 
 export function SignupForm({ onSubmitted }: { onSubmitted: (credentials: { email: string; password: string }) => void }) {
   const [formError, setFormError] = useState<string | null>(null);
   const countries = useQuery({ queryKey: ["countries", "live"], queryFn: () => apiRequest<PublicCountry[]>("/v1/countries", { authenticated: false }) });
   const referred = useSearchParams().get("ref")?.slice(0, 40) ?? "";
-  const { register, handleSubmit, setError, setValue, watch, formState } = useForm<SignupInput>({ resolver: zodResolver(signupSchema), defaultValues: { countryCodes: [], referralCode: referred } });
+  const { register, handleSubmit, setError, setValue, resetField, watch, formState } = useForm<SignupInput>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: { countryCodes: [], referralCode: referred },
+  });
   const { errors, isSubmitting, isSubmitted } = formState;
   const chosen = watch("countryCodes");
+  const sellingModel = watch("sellingModel");
+  const wholesaleCountries = (countries.data ?? []).filter((country) => offersWholesale(country.commercialModel));
+  const wholesaleAvailable = chosen.length > 0 && chosen.every((code) => wholesaleCountries.some((country) => country.code === code));
 
   function chooseCountries(next: string[]) {
     setValue("countryCodes", next, { shouldValidate: isSubmitted });
+    const stillAvailable = next.length > 0 && next.every((code) => wholesaleCountries.some((country) => country.code === code));
+    if (sellingModel === "WHOLESALE" && !stillAvailable) {
+      resetField("sellingModel");
+    }
   }
 
   async function onSubmit(values: SignupInput) {
@@ -33,7 +44,7 @@ export function SignupForm({ onSubmitted }: { onSubmitted: (credentials: { email
       await apiRequest("/v1/auth/signup", { method: "POST", body: values, authenticated: false });
       onSubmitted({ email: values.email, password: values.password });
     } catch (error) {
-      setFormError(applyServerErrors(error, setError, ["email", "password", "businessName", "countryCodes"]));
+      setFormError(applyServerErrors(error, setError, ["email", "password", "businessName", "countryCodes", "sellingModel"]));
     }
   }
 
@@ -52,6 +63,22 @@ export function SignupForm({ onSubmitted }: { onSubmitted: (credentials: { email
         {errors.countryCodes ? (
           <p role="alert" className="motion-rise mt-1.5 text-meta text-danger">
             {errors.countryCodes.message ?? errors.countryCodes.root?.message}
+          </p>
+        ) : null}
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2 text-small font-medium">How do you want to sell?</legend>
+        <p className="mb-3 text-meta font-normal text-ink-faint">You can ask us to change this later.</p>
+        <SellingModelPicker
+          value={sellingModel}
+          onChange={(model) => setValue("sellingModel", model, { shouldValidate: isSubmitted })}
+          wholesaleAvailable={wholesaleAvailable}
+          wholesaleNote={wholesaleNoteFor(wholesaleCountries.map((country) => country.name))}
+          invalid={Boolean(errors.sellingModel)}
+        />
+        {errors.sellingModel ? (
+          <p role="alert" className="motion-rise mt-1.5 text-meta text-danger">
+            {errors.sellingModel.message}
           </p>
         ) : null}
       </fieldset>

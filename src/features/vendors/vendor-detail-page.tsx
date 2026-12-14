@@ -19,6 +19,7 @@ import { productColumns } from "./directory-parts";
 import { useVendorDetail } from "./use-vendor-directory";
 import { MEMBER_ROLE_LABELS, VENDOR_STAGE_DISPLAY } from "./vendor-display";
 import { VendorSellingDetails } from "./vendor-selling-details";
+import { VendorSellingModels } from "./vendor-selling-models";
 
 const MEMBER_COLUMNS: readonly Column<VendorMemberView>[] = [
   { key: "email", header: "Email", render: (row) => row.email },
@@ -85,6 +86,7 @@ export function VendorDetailPage({ vendorId }: { vendorId: string }) {
           <p className="mt-1 text-ink-faint">Home country first, then the other countries they store stock in.</p>
         </Paper>
       </div>
+      {vendor.sellingModels.length > 0 ? <VendorSellingModels vendorId={vendor.id} models={vendor.sellingModels} editable={hasPermission(user.role, "wholesale.manage")} /> : null}
       {vendor.sellingDetails.length > 0 ? <VendorSellingDetails details={vendor.sellingDetails} /> : null}
       {hasPermission(user.role, "accounts.close") ? (
         <div className="md:max-w-[520px]">

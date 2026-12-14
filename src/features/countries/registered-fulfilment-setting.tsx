@@ -31,12 +31,12 @@ export function RegisteredFulfilmentSetting({ country, editable }: { country: Ad
     <div className="flex flex-col gap-3 border-t border-line pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Stamp as="h2">VAT-registered sellers</Stamp>
-        <StatusPill tone={allowed ? "lime" : "cocoa"}>{allowed ? "Can use fulfilment" : "Wholesale only"}</StatusPill>
+        <StatusPill tone={allowed ? "lime" : "cocoa"}>{allowed ? "Requests open" : "Requests closed"}</StatusPill>
       </div>
       <p className="text-small text-ink-soft">
         {allowed
           ? `Sellers registered for VAT in ${country.name} can send their VAT number and, once you've checked it, sell their own stock here.`
-          : `Every seller in ${country.name} sells to Posygo. Allow this to let VAT-registered sellers keep their own stock and pay fulfilment fees.`}
+          : `Wholesale sellers in ${country.name} can't ask to move to fulfilment with a VAT number. You can still switch any seller on their vendor page.`}
       </p>
       {editable ? (
         <>
