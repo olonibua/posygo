@@ -57,6 +57,7 @@ export interface IntegrationAccountView {
 
 export interface IntegrationStockItemView {
   productCode: string;
+  name: string;
   available: number;
 }
 

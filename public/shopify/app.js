@@ -163,6 +163,68 @@
     );
   }
 
+  const STOCK_LINK = "https://posygo.com/inbound/new";
+
+  function stockSection() {
+    const section = el("section", { class: "card", id: "stock" }, el("h2", {}, "Stock at Posygo"), el("p", { class: "soft" }, "Loading stock…"));
+    loadStock(section);
+    return section;
+  }
+
+  async function loadStock(section, path = "inventory", body, problem) {
+    try {
+      renderStock(section, await request(path, body), problem);
+    } catch (error) {
+      if (path === "inventory") {
+        section.replaceChildren(el("h2", {}, "Stock at Posygo"), banner(error.message));
+        return;
+      }
+      await loadStock(section, "inventory", undefined, error.message);
+    }
+  }
+
+  async function stockAction(section, button, path, body, done) {
+    busy(button, true);
+    await loadStock(section, path, body);
+    if (!section.querySelector(".banner.critical")) {
+      shopify.toast.show(done);
+    }
+  }
+
+  function shopifyCell(item, section) {
+    if (item.state === "NOT_IN_SHOP") {
+      return el("td", { class: "soft" }, `No product with SKU ${item.productCode} yet. Create one in Products, then press Sync now.`);
+    }
+    if (item.state === "STOCKED") {
+      return el("td", {}, el("span", { class: "badge success" }, `${item.shopifyAvailable} available`), " ", el("span", { class: "soft small" }, item.shopifyTitle));
+    }
+    const button = el("button", { type: "button", class: "primary" }, "Stock at Posygo");
+    button.addEventListener("click", () => stockAction(section, button, "inventory/stock", { productCode: item.productCode }, `${item.productCode} is stocked at Posygo`));
+    return el("td", {}, el("div", { class: "soft small" }, item.shopifyTitle), button);
+  }
+
+  function renderStock(section, inventory, problem) {
+    const sync = el("button", { type: "button" }, "Sync now");
+    sync.addEventListener("click", () => stockAction(section, sync, "inventory/sync", undefined, "Stock synced from the hub"));
+    const intro = el("p", { class: "soft" }, `Quantities come from the Posygo hub in ${countryName(inventory.country)} and update in Shopify on their own. To add more, `, el("a", { href: STOCK_LINK, target: "_blank", rel: "noopener" }, "send stock to the hub on posygo.com"), ".");
+    const body = inventory.items.length === 0
+      ? el("p", { class: "soft" }, "No products in your Posygo account yet. ", el("a", { href: "https://posygo.com/products", target: "_blank", rel: "noopener" }, "Add them on posygo.com"), ".")
+      : el("table", {},
+        el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "Product"), el("th", { scope: "col" }, "At the hub"), el("th", { scope: "col" }, "In Shopify"))),
+        el("tbody", {}, inventory.items.map((item) => el("tr", {},
+          el("td", {}, el("strong", {}, item.name), el("div", { class: "soft small" }, item.productCode)),
+          el("td", {}, String(item.hubAvailable)),
+          shopifyCell(item, section),
+        ))),
+      );
+    section.replaceChildren(
+      el("div", { class: "row" }, el("h2", {}, "Stock at Posygo"), sync),
+      intro,
+      problem ? banner(problem) : null,
+      body,
+    );
+  }
+
   function renderShop(shop) {
     if (!shop.connected) {
       renderConnect();
@@ -179,13 +241,14 @@
         el("h3", {}, "To send a product through Posygo"),
         el("ol", { class: "steps" },
           el("li", {}, "Set the product's SKU to its Posygo product code."),
-          el("li", {}, "In the product's inventory, stock it at the Posygo location."),
+          el("li", {}, "Under Stock at Posygo below, press ", el("strong", {}, "Stock at Posygo"), " next to the product. Its hub quantity appears in Shopify straight away."),
           el("li", {}, "When an order is paid, open it in Shopify and click ", el("strong", {}, "Request fulfillment"), ". Shopify only sends it to the hub after you do."),
           el("li", {}, "The hub packs and ships it, and Shopify emails your customer the tracking."),
         ),
         el("p", { class: "soft small" }, "If the Posygo hub ships all your orders, Shopify can send them for you: Settings → General → Order processing → Automatically fulfill the order's line items."),
         el("p", { class: "small" }, el("a", { href: "/guides/posygo-shopify-guide.pdf", target: "_blank", rel: "noopener" }, "Download the step-by-step guide (PDF)"), " · ", el("a", { href: "/videos/connect-shopify.mp4", target: "_blank", rel: "noopener" }, "Watch the 80-second video")),
       ),
+      stockSection(),
       el("section", { class: "card" }, el("h2", {}, "Recent orders"), renderOrders(shop.waiting ?? [], shop.recent)),
       el("section", { class: "card quiet" },
         el("h2", {}, "Disconnect"),

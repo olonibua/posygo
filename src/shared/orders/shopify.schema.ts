@@ -34,3 +34,23 @@ export interface ShopifyShopView {
   recent: ShopifyRequestView[];
   waiting: ShopifyWaitingOrderView[];
 }
+
+export const SHOPIFY_STOCK_STATES = ["NOT_IN_SHOP", "NOT_STOCKED", "STOCKED"] as const;
+export type ShopifyStockState = (typeof SHOPIFY_STOCK_STATES)[number];
+
+export interface ShopifyStockItemView {
+  productCode: string;
+  name: string;
+  hubAvailable: number;
+  state: ShopifyStockState;
+  shopifyTitle: string | null;
+  shopifyAvailable: number | null;
+}
+
+export interface ShopifyInventoryView {
+  country: string;
+  items: ShopifyStockItemView[];
+}
+
+export const shopifyStockItemSchema = z.object({ productCode: z.string().trim().min(1).max(40) });
+export type ShopifyStockItemInput = z.infer<typeof shopifyStockItemSchema>;

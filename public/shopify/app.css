@@ -79,3 +79,4 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .badge.critical { background: #fbeeed; color: #7a2e28; }
 .badge.attention { background: #fdf3c4; color: #6a5300; }
 
+td button { margin-top: 6px; }
