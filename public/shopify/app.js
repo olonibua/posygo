@@ -217,12 +217,12 @@
           shopifyCell(item, section),
         ))),
       );
-    section.replaceChildren(
+    section.replaceChildren(...[
       el("div", { class: "row" }, el("h2", {}, "Stock at Posygo"), sync),
       intro,
       problem ? banner(problem) : null,
       body,
-    );
+    ].filter(Boolean));
   }
 
   function renderShop(shop) {
