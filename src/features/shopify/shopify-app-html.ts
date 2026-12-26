@@ -4,6 +4,7 @@ export interface ShopifyAppPage {
   apiKey: string;
   apiUrl: string;
   nonce: string;
+  version: string;
 }
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -12,7 +13,8 @@ function escape(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ESCAPES[character]!);
 }
 
-export function shopifyAppHtml({ apiKey, apiUrl, nonce }: ShopifyAppPage): string {
+export function shopifyAppHtml({ apiKey, apiUrl, nonce, version }: ShopifyAppPage): string {
+  const asset = `v=${encodeURIComponent(version)}`;
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -22,8 +24,8 @@ export function shopifyAppHtml({ apiKey, apiUrl, nonce }: ShopifyAppPage): strin
 <meta name="shopify-api-key" content="${escape(apiKey)}">
 <script nonce="${escape(nonce)}" src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>
 <title>${escape(BRAND.name)}</title>
-<link rel="stylesheet" href="/shopify/app.css">
-<script nonce="${escape(nonce)}" src="/shopify/app.js" defer></script>
+<link rel="stylesheet" href="/shopify/app.css?${asset}">
+<script nonce="${escape(nonce)}" src="/shopify/app.js?${asset}" defer></script>
 </head>
 <body data-api-url="${escape(apiUrl)}">
 <main id="app" class="page">
